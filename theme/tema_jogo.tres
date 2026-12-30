@@ -1,0 +1,170 @@
+[gd_resource type="Theme" load_steps=22 format=3]
+
+[ext_resource type="FontFile" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="1_fonte"]
+[ext_resource type="Texture2D" path="res://arte/interface/botao_normal.png" id="t_botao_normal"]
+[ext_resource type="Texture2D" path="res://arte/interface/botao_hover.png" id="t_botao_hover"]
+[ext_resource type="Texture2D" path="res://arte/interface/botao_pressionado.png" id="t_botao_pressionado"]
+[ext_resource type="Texture2D" path="res://arte/interface/botao_desabilitado.png" id="t_botao_desabilitado"]
+[ext_resource type="Texture2D" path="res://arte/interface/moldura.png" id="t_moldura"]
+[ext_resource type="Texture2D" path="res://arte/interface/campo.png" id="t_campo"]
+[ext_resource type="Texture2D" path="res://arte/interface/foco.png" id="t_foco"]
+
+[sub_resource type="FontVariation" id="fonte_sem_ligadura"]
+base_font = ExtResource("1_fonte")
+opentype_features = {
+1818847073: 0
+}
+
+[sub_resource type="StyleBoxTexture" id="botao_normal"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_botao_normal")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="botao_hover"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_botao_hover")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="botao_pressionado"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_botao_pressionado")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="botao_desabilitado"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_botao_desabilitado")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="painel"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("t_moldura")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="campo"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+texture = ExtResource("t_campo")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="trilho"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.106, 0.149, 0.063, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.43, 0.5, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="trilho_cheio"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.878, 0.961, 0.647, 1)
+
+[sub_resource type="StyleBoxFlat" id="lista"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.106, 0.149, 0.063, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.43, 0.5, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="lista_selecao"]
+bg_color = Color(0.43, 0.5, 0.15, 1)
+
+[sub_resource type="StyleBoxTexture" id="foco"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_foco")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+draw_center = false
+
+[sub_resource type="StyleBoxEmpty" id="vazio"]
+
+[resource]
+default_font = SubResource("fonte_sem_ligadura")
+default_font_size = 22
+Button/colors/font_color = Color(0.106, 0.149, 0.063, 1)
+Button/colors/font_disabled_color = Color(0.106, 0.149, 0.063, 0.55)
+Button/colors/font_focus_color = Color(0.106, 0.149, 0.063, 1)
+Button/colors/font_hover_color = Color(0.106, 0.149, 0.063, 1)
+Button/colors/font_hover_pressed_color = Color(0.937, 0.988, 0.741, 1)
+Button/colors/font_pressed_color = Color(0.937, 0.988, 0.741, 1)
+Button/styles/disabled = SubResource("botao_desabilitado")
+Button/styles/focus = SubResource("foco")
+Button/styles/hover = SubResource("botao_hover")
+Button/styles/normal = SubResource("botao_normal")
+Button/styles/pressed = SubResource("botao_pressionado")
+CheckBox/colors/font_color = Color(0.937, 0.988, 0.741, 1)
+CheckBox/colors/font_focus_color = Color(0.937, 0.988, 0.741, 1)
+CheckBox/colors/font_hover_color = Color(0.878, 0.961, 0.647, 1)
+CheckBox/colors/font_hover_pressed_color = Color(0.878, 0.961, 0.647, 1)
+CheckBox/colors/font_pressed_color = Color(0.937, 0.988, 0.741, 1)
+CheckBox/styles/disabled = SubResource("vazio")
+CheckBox/styles/focus = SubResource("foco")
+CheckBox/styles/hover = SubResource("vazio")
+CheckBox/styles/hover_pressed = SubResource("vazio")
+CheckBox/styles/normal = SubResource("vazio")
+CheckBox/styles/pressed = SubResource("vazio")
+HSlider/styles/grabber_area = SubResource("trilho_cheio")
+HSlider/styles/grabber_area_highlight = SubResource("trilho_cheio")
+HSlider/styles/slider = SubResource("trilho")
+ItemList/colors/font_color = Color(0.937, 0.988, 0.741, 1)
+ItemList/colors/font_hovered_color = Color(0.878, 0.961, 0.647, 1)
+ItemList/colors/font_selected_color = Color(1, 1, 1, 1)
+ItemList/styles/focus = SubResource("foco")
+ItemList/styles/panel = SubResource("lista")
+ItemList/styles/selected = SubResource("lista_selecao")
+ItemList/styles/selected_focus = SubResource("lista_selecao")
+Label/colors/font_color = Color(0.937, 0.988, 0.741, 1)
+LineEdit/colors/caret_color = Color(0.106, 0.149, 0.063, 1)
+LineEdit/colors/font_color = Color(0.106, 0.149, 0.063, 1)
+LineEdit/colors/font_placeholder_color = Color(0.106, 0.149, 0.063, 0.55)
+LineEdit/styles/focus = SubResource("foco")
+LineEdit/styles/normal = SubResource("campo")
+Panel/styles/panel = SubResource("painel")
+PanelContainer/styles/panel = SubResource("painel")

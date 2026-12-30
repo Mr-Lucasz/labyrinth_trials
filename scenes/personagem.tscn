@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://arte/personagem_quadros.tres" id="a0_personagem_quadros"]
+
+[node name="Personagem" type="AnimatedSprite2D"]
+sprite_frames = ExtResource("a0_personagem_quadros")
+animation = &"parado_baixo"

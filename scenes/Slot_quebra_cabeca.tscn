@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://7m8poajea5p8"]
 
 [ext_resource type="Script" uid="uid://c7gux0d5v2567" path="res://scripts/slot_quebra_cabeca.gd" id="1_75j11"]
-[ext_resource type="Texture2D" uid="uid://buq08yg6nethi" path="res://assets/puzzle_janela/piece_0_0 (1).png" id="3_5kxvq"]
-[ext_resource type="Texture2D" uid="uid://4h2vacooda4j" path="res://assets/feedback_glows.png" id="4_0kpbk"]
 [ext_resource type="Script" uid="uid://bg8aix4fcevqc" path="res://scripts/peca_quebra_cabeca.gd" id="11_ab1hp"]
+[ext_resource type="Texture2D" path="res://arte/puzzles/pecas.png" id="a0_pecas"]
+[ext_resource type="Texture2D" path="res://arte/puzzles/marcas_peca.png" id="a1_marcas_peca"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jpyuo"]
 size = Vector2(22.7209, 21.014)
@@ -12,14 +12,16 @@ size = Vector2(22.7209, 21.014)
 script = ExtResource("1_75j11")
 
 [node name="Peca" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
 script = ExtResource("11_ab1hp")
 
 [node name="Sprite2D" type="Sprite2D" parent="Peca"]
 position = Vector2(1.75834e-06, 8.34465e-07)
 scale = Vector2(0.0703812, 0.0645161)
-texture = ExtResource("3_5kxvq")
 hframes = 3
 vframes = 3
+texture = ExtResource("a0_pecas")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Peca"]
 position = Vector2(0, -4.76837e-07)
@@ -28,5 +30,5 @@ shape = SubResource("RectangleShape2D_jpyuo")
 [node name="FeedbackSprite" type="Sprite2D" parent="Peca"]
 visible = false
 scale = Vector2(0.0450306, 0.0240612)
-texture = ExtResource("4_0kpbk")
+texture = ExtResource("a1_marcas_peca")
 hframes = 2
