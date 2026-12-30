@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://dgkbwt2un42v5"]
 
-[ext_resource type="Texture2D" uid="uid://g77r6ik2nv3c" path="res://assets/grid.png" id="1_wlh78"]
 [ext_resource type="Script" uid="uid://bixy8ao41vtjj" path="res://scripts/puzzle_quebra_cabeca.gd" id="1_xrlps"]
 [ext_resource type="PackedScene" uid="uid://7m8poajea5p8" path="res://scenes/Slot_quebra_cabeca.tscn" id="2_i7jfw"]
+[ext_resource type="Texture2D" path="res://arte/puzzles/quebra_moldura.png" id="a0_quebra_moldura"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8jyf6"]
 size = Vector2(679, 663)
@@ -11,7 +11,7 @@ size = Vector2(679, 663)
 script = ExtResource("1_xrlps")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("1_wlh78")
+texture = ExtResource("a0_quebra_moldura")
 
 [node name="StaticBody2D" type="StaticBody2D" parent="."]
 position = Vector2(-3, 10)

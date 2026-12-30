@@ -33,6 +33,13 @@ func _foto(nome: String) -> void:
 	print("foto %s" % nome)
 
 
+## Leva o jogador a um ponto do mundo e encosta a câmera.
+func _olhar(ponto: Vector2) -> void:
+	await _pes_em(ponto)
+	_cena().camera.reposicionar()
+	await _quadros(6)
+
+
 ## Move o jogador e encosta a câmera nele.
 func _ir(ponto_px: Vector2) -> void:
 	await _pes_em(_px(ponto_px))
@@ -81,13 +88,20 @@ func _fase1() -> void:
 	await _apertar("mapa")
 	await _esperar(0.5)
 
+	# Mesmo enquadramento da amostra aprovada.
+	await _olhar(Vector2(1722, -1701))
+	await _foto("f1_amostra")
+	# Ordem em y: atrás e na frente de um adereço e de uma parede.
+	var cenario: Cenario = fase.get_node("Cenario")
+	var barril: Node2D = cenario.aderecos[2]
+	var base: Vector2 = (barril.get_child(1) as CollisionShape2D).global_position
+	await _pes_em(base + Vector2(20, -70))
+	fase.camera.reposicionar()
+	await _foto("f1_y_atras_adereco")
+	await _pes_em(base + Vector2(20, 90))
+	fase.camera.reposicionar()
+	await _foto("f1_y_frente_adereco")
 	var i := 0
-	for passagem: Node2D in fase.get_node("Sprite2D (mapafase1)/Passagens").get_children():
-		i += 1
-		await _pes_em(passagem.global_position)
-		fase.camera.reposicionar()
-		await _foto("f1_passagem_%d" % i)
-
 	var mapa: Vector2 = fase.camera.mapa.texture.get_size()
 	i = 0
 	for canto: Vector2 in [Vector2(60, 90), Vector2(mapa.x - 60, 90), Vector2(60, mapa.y - 20),
@@ -103,6 +117,14 @@ func _fase1() -> void:
 	await _foto("f1_item_destaque")
 	await _apertar("interagir")
 	await _foto("f1_item_na_mao")
+	for par: Array in [["mover_baixo", "baixo"], ["mover_cima", "cima"], ["mover_esquerda", "esquerda"],
+			["mover_direita", "direita"]]:
+		await _ir(Vector2(1220, 640))
+		Input.action_press(par[0])
+		await _esperar(0.35)
+		await _foto("f1_carregando_%s" % par[1])
+		Input.action_release(par[0])
+		await _quadros(4)
 	await _pes_em(fase.get_node("Slots/Slot_Triangulo").global_position)
 	fase.camera.reposicionar()
 	await _foto("f1_slot_destaque")
@@ -134,13 +156,19 @@ func _fase1() -> void:
 	fase.camera.reposicionar()
 	await _foto("f1_parede_acima")
 
-	await _pes_em(fase.portal.global_position + Vector2(0, -260))
+	await _pes_em(fase.portal.global_position + Vector2(0, -360))
 	fase.camera.reposicionar()
 	await _foto("f1_portal_inativo")
 	for qual in ["formas", "numeros", "setas"]:
 		fase.resolver(qual)
 	await _esperar(0.6)
 	await _foto("f1_portal_ativo")
+
+	Config.definir_efeitos_visuais("reduzidos")
+	await _olhar(Vector2(1722, -1701))
+	await _foto("f1_reduzido")
+	Config.definir_efeitos_visuais("completos")
+	await _quadros(4)
 
 	await _apertar("pausar")
 	await _foto("pausa")
@@ -155,6 +183,15 @@ func _fase2() -> void:
 	var fase := await _nova_fase2("fotos")
 	await _esperar(0.5)
 	await _foto("f2_inicio")
+	Config.definir_efeitos_visuais("reduzidos")
+	await _quadros(4)
+	await _foto("f2_inicio_reduzido")
+	Config.definir_efeitos_visuais("completos")
+	for par: Array in [["f2_amostra", Vector2(330, -1180)], ["f2_pista_vaso", Vector2(285, -1425)],
+			["f2_pista_cristal", Vector2(1186, -1190)], ["f2_pista_tapecaria", Vector2(1637, -2092)],
+			["f2_lagoa", Vector2(250, -400)]]:
+		await _olhar(par[1])
+		await _foto(par[0])
 	await _apertar("mapa")
 	await _esperar(1.0)
 	await _foto("f2_mapa")
@@ -190,7 +227,15 @@ func _fase2() -> void:
 			await _jogar_formas()
 			await _foto("f2_formas_resolvido")
 		else:
-			await _clicar_mundo(fase.puzzle_quebra_cabeca.pecas[0])
+			# Uma peça no lugar certo, para ver o selo do canto.
+			var q: Node2D = fase.puzzle_quebra_cabeca
+			var antes: int = q.pecas[4].id_peca_atual
+			q.pecas[4].id_peca_atual = 4
+			q._colorir()
+			await _foto("f2_quebra_certa")
+			q.pecas[4].id_peca_atual = antes
+			q._colorir()
+			await _clicar_mundo(q.pecas[0])
 			await _foto("f2_quebra_selecionada")
 			await _clicar_mundo(fase.puzzle_quebra_cabeca.pecas[0])
 			await _jogar_quebra()

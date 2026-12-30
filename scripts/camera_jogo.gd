@@ -35,7 +35,7 @@ func reposicionar() -> void:
 		_tween.kill()
 		zoom = Vector2.ONE * ZOOM_JOGO
 	_centro = limitar(_ponto_desejado(), zoom.x)
-	global_position = _centro
+	global_position = _na_tela(_centro, zoom.x)
 
 
 func focar(ponto: Vector2, zoom_alvo: float) -> void:
@@ -102,7 +102,12 @@ func _physics_process(delta: float) -> void:
 	var z := lerpf(zoom.x, _zoom_foco if _focando else ZOOM_JOGO, peso)
 	zoom = Vector2(z, z)
 	_centro = _centro.lerp(limitar(_ponto_desejado(), z), peso)
-	global_position = limitar(_centro, z)
+	global_position = _na_tela(limitar(_centro, z), z)
+
+
+## Centro em pixel inteiro de tela, para a arte não tremer.
+func _na_tela(ponto: Vector2, z: float) -> Vector2:
+	return (ponto * z).round() / z
 
 
 func _ponto_desejado() -> Vector2:
@@ -116,6 +121,6 @@ func _tremer_quadro(delta: float) -> void:
 		return
 	_tremor -= delta
 	if _tremor > 0.0:
-		offset = Vector2(randf_range(-_forca, _forca), randf_range(-_forca, _forca))
+		offset = _na_tela(Vector2(randf_range(-_forca, _forca), randf_range(-_forca, _forca)), zoom.x)
 	else:
 		offset = Vector2.ZERO

@@ -50,9 +50,10 @@ func _ready() -> void:
 	for area: AreaPuzzle in areas:
 		area.solicitado.connect(entrar_no_puzzle)
 	portal.atravessado.connect(_vencer)
-	hud.configurar(TITULO, _icones())
+	hud.configurar(TITULO, 2)
 	if not Global.estado_fase2.is_empty():
 		aplicar_estado(Global.estado_fase2)
+		($Cenario as Cenario).desencalhar.call_deferred(jogador)
 	camera.reposicionar()
 	hud.mensagem(TITULO)
 	_mostrar_relogio()
@@ -195,21 +196,6 @@ func pedir_dica() -> void:
 		hud.mensagem("Tudo resolvido: procure a saída.")
 		return
 	hud.mensagem(Global.usar_dica("fase2/" + escolhido, DICAS[escolhido]), 6.0)
-
-
-func _icones() -> Array:
-	return [
-		_recorte("res://assets/shapes (1) (4).png", Rect2(186, 193, 139, 125)),
-		_recorte("res://assets/pinos.png", Rect2(32, 123, 318, 757)),
-		load("res://assets/puzzle_janela/piece_1_1.png"),
-	]
-
-
-func _recorte(caminho: String, regiao: Rect2) -> AtlasTexture:
-	var textura := AtlasTexture.new()
-	textura.atlas = load(caminho)
-	textura.region = regiao
-	return textura
 
 
 func _mostrar_relogio() -> void:

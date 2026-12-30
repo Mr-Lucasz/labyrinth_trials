@@ -10,19 +10,19 @@ signal girada
 var passos := 0
 var travado := false
 
-var _angulo := 0.0
-var _cor := Color.WHITE
-var _escala_sprite := Vector2.ONE
-var _tween_giro: Tween
-var _tween_destaque: Tween
+var _destaque := false
+var _tween: Tween
 
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
 	add_to_group("arrow")
-	_cor = modulate
-	_escala_sprite = _sprite.scale
+	_sprite.texture = Arte.tex("itens/setas.png")
+	_sprite.hframes = 4
+	_sprite.vframes = 4
+	_sprite.material = Arte.sem_luz()
+	Arte.ajustar(_sprite, global_position)
 	definir_passos(passos_inicial)
 
 
@@ -32,22 +32,26 @@ func correta() -> bool:
 
 ## Muda o estado sem animação nem som (usado ao carregar).
 func definir_passos(novos: int) -> void:
-	if _tween_giro != null:
-		_tween_giro.kill()
+	if _tween != null:
+		_tween.kill()
 	passos = posmod(novos, 4)
-	_angulo = passos * 90.0
-	_sprite.rotation_degrees = _angulo
-	_colorir()
+	Arte.ajustar(_sprite, global_position)
+	_vestir()
 
 
+## Afunda 1 px de arte e volta já apontando para o novo lado.
 func girar() -> void:
 	passos = posmod(passos + 1, 4)
-	_angulo += 90.0
-	if _tween_giro != null:
-		_tween_giro.kill()
-	_tween_giro = create_tween()
-	_tween_giro.tween_property(_sprite, "rotation_degrees", _angulo, 0.15)
-	_colorir()
+	if _tween != null:
+		_tween.kill()
+	Arte.ajustar(_sprite, global_position)
+	var casa := _sprite.global_position
+	_sprite.global_position = casa + Vector2(0.0, Arte.U)
+	_tween = create_tween()
+	_tween.tween_interval(0.08)
+	_tween.tween_callback(func() -> void:
+		_sprite.global_position = casa
+		_vestir())
 	Som.tocar("girar")
 	girada.emit()
 
@@ -65,12 +69,9 @@ func interagir(_jogador: Node2D) -> void:
 
 
 func set_destaque(ativo: bool) -> void:
-	modulate = Color(1.35, 1.35, 1.0) if ativo else _cor
-	if _tween_destaque != null:
-		_tween_destaque.kill()
-	_tween_destaque = create_tween()
-	_tween_destaque.tween_property(_sprite, "scale", _escala_sprite * (1.06 if ativo else 1.0), 0.12)
+	_destaque = ativo
+	_vestir()
 
 
-func _colorir() -> void:
-	_sprite.self_modulate = Color(0.35, 1.0, 0.35) if correta() else Color.WHITE
+func _vestir() -> void:
+	_sprite.frame_coords = Vector2i(passos, (2 if _destaque else 0) + (1 if correta() else 0))

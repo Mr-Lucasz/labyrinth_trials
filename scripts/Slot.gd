@@ -2,12 +2,6 @@ class_name Slot
 extends Area2D
 ## Lugar onde um item é encaixado. Só guarda posição e desenho (sem colisão).
 
-const TAMANHO_NUMERO := Vector2(190, 215)
-const TAMANHO_FORMA := Vector2(150, 128)
-const COR := Color(0.14, 0.17, 0.05, 0.8)
-const COR_DESTAQUE := Color(0.94, 0.99, 0.74, 0.95)
-const COR_ERRO := Color(0.85, 0.2, 0.15, 0.85)
-
 @export var slot_type: String = ""
 @export var aceita_qualquer_numero := false
 
@@ -19,6 +13,7 @@ var _erro := false
 
 func _ready() -> void:
 	add_to_group("slot")
+	material = Arte.sem_luz()
 	queue_redraw()
 
 
@@ -62,17 +57,16 @@ func piscar_erro() -> void:
 
 
 func _draw() -> void:
-	if not aceita_qualquer_numero:
-		# O painel das formas já está desenhado; só o contorno no destaque.
-		if _destacado:
-			draw_rect(Rect2(-TAMANHO_FORMA / 2.0, TAMANHO_FORMA), COR_DESTAQUE, false, 6.0)
+	var textura: Texture2D
+	if aceita_qualquer_numero:
+		var estado := "erro" if _erro else ("destaque" if _destacado else "normal")
+		textura = Arte.tex("itens/slot_numero_%s.png" % estado)
+	elif _destacado:
+		# O painel das formas já mostra o rebaixo; aqui só o contorno.
+		textura = Arte.tex("itens/slot_%s_destaque.png" % slot_type.to_lower())
+	else:
 		return
-	var area := Rect2(-TAMANHO_NUMERO / 2.0, TAMANHO_NUMERO)
-	if _erro:
-		draw_rect(area.grow(10.0), COR_ERRO)
-	var cor := COR_DESTAQUE if _destacado else COR
-	var cantos: Array[Vector2] = [
-		area.position, Vector2(area.end.x, area.position.y),
-		area.end, Vector2(area.position.x, area.end.y)]
-	for i in cantos.size():
-		draw_dashed_line(cantos[i], cantos[(i + 1) % cantos.size()], cor, 8.0, 22.0)
+	var tam := textura.get_size() * Arte.U
+	var canto := Arte.na_grade(global_position - tam / 2.0)
+	draw_set_transform_matrix(global_transform.affine_inverse())
+	draw_texture_rect(textura, Rect2(canto, tam), false)

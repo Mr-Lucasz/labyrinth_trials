@@ -1,25 +1,32 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://arte/interface/moldura.png" id="a0_moldura"]
 
-[sub_resource type="StyleBoxFlat" id="painel_hud"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.13, 0.16, 0.05, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.71, 0.58, 0.31, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[sub_resource type="StyleBoxTexture" id="painel_hud"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+texture = ExtResource("a0_moldura")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="painel_icones"]
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+texture = ExtResource("a0_moldura")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
 
 [sub_resource type="LabelSettings" id="rodape"]
-font_size = 16
+font_size = 22
 font_color = Color(0.937, 0.988, 0.741, 0.9)
 outline_size = 6
 outline_color = Color(0.05, 0.07, 0.02, 1)
@@ -39,47 +46,39 @@ mouse_filter = 2
 
 [node name="TopoEsquerdo" type="PanelContainer" parent="Raiz"]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = 270.0
-offset_bottom = 90.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("painel_hud")
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 186.0
+offset_bottom = 78.0
+theme_override_styles/panel = SubResource("painel_icones")
 
-[node name="Caixa" type="VBoxContainer" parent="Raiz/TopoEsquerdo"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Titulo" type="Label" parent="Raiz/TopoEsquerdo/Caixa"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-
-[node name="Icones" type="HBoxContainer" parent="Raiz/TopoEsquerdo/Caixa"]
+[node name="Icones" type="HBoxContainer" parent="Raiz/TopoEsquerdo"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 6
 
 [node name="TopoDireito" type="PanelContainer" parent="Raiz"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -130.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = 54.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("painel_hud")
+offset_left = -126.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 66.0
 
 [node name="Tempo" type="Label" parent="Raiz/TopoDireito"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
 text = "00:00"
 horizontal_alignment = 1
+theme_override_font_sizes/font_size = 33
+vertical_alignment = 1
 
 [node name="PainelMensagem" type="PanelContainer" parent="Raiz"]
 unique_name_in_owner = true
@@ -87,21 +86,19 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -280.0
-offset_top = 10.0
-offset_right = 280.0
-offset_bottom = 50.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("painel_hud")
+offset_top = 12.0
+offset_bottom = 57.0
+offset_left = 0.0
+offset_right = 0.0
 
 [node name="Mensagem" type="Label" parent="Raiz/PainelMensagem"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(530, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
-autowrap_mode = 3
+theme_override_font_sizes/font_size = 22
 
 [node name="PainelDica" type="PanelContainer" parent="Raiz"]
 unique_name_in_owner = true
@@ -111,20 +108,20 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -90.0
-offset_top = -70.0
-offset_right = 90.0
-offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("painel_hud")
+offset_left = 0.0
+offset_right = 0.0
+offset_top = -75.0
+offset_bottom = -30.0
 
 [node name="Dica" type="Label" parent="Raiz/PainelDica"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
 
 [node name="Rodape" type="Label" parent="Raiz"]
 unique_name_in_owner = true
@@ -134,13 +131,13 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -340.0
-offset_top = -26.0
-offset_right = -10.0
-offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 text = "Tab mapa · H dica · Esc pausa"
 label_settings = SubResource("rodape")
 horizontal_alignment = 2
+offset_left = -420.0
+offset_top = -32.0
+offset_right = -12.0
+offset_bottom = -4.0

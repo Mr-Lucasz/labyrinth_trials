@@ -1,10 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/tela_final.gd" id="1_final"]
-[ext_resource type="Texture2D" uid="uid://b3ih2y24eab0a" path="res://assets/background.png" id="2_fundo"]
-[ext_resource type="PackedScene" path="res://scenes/tocha.tscn" id="3_tocha"]
-[ext_resource type="PackedScene" path="res://scenes/personagem.tscn" id="4_pers"]
 [ext_resource type="PackedScene" path="res://scenes/painel_ranking.tscn" id="5_rank"]
+[ext_resource type="Texture2D" path="res://arte/interface/vitoria_fundo.png" id="a0_vitoria_fundo"]
+[ext_resource type="PackedScene" path="res://scenes/cena_viva.tscn" id="a1_cena_viva"]
 
 [node name="TelaFinal" type="Control"]
 layout_mode = 3
@@ -23,39 +22,22 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_fundo")
 expand_mode = 1
 stretch_mode = 6
+texture = ExtResource("a0_vitoria_fundo")
+texture_filter = 1
 
-[node name="Sombra" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.35)
-
-[node name="Enfeites" type="Node2D" parent="."]
+[node name="Enfeites" parent="." instance=ExtResource("a1_cena_viva")]
 unique_name_in_owner = true
-
-[node name="Tocha" parent="Enfeites" instance=ExtResource("3_tocha")]
-position = Vector2(180, 360)
-scale = Vector2(3.5, 3.5)
-
-[node name="Personagem" parent="Enfeites" instance=ExtResource("4_pers")]
-position = Vector2(975, 420)
-scale = Vector2(0.7, 0.7)
 
 [node name="Caixa" type="CenterContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+anchor_right = 0.52
+anchor_bottom = 1.0
 
 [node name="Painel" type="PanelContainer" parent="Caixa"]
 layout_mode = 2
@@ -68,13 +50,13 @@ theme_override_constants/separation = 16
 [node name="Titulo" type="Label" parent="Caixa/Painel/Linhas"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
 [node name="Info" type="Label" parent="Caixa/Painel/Linhas"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 
 [node name="Principal" type="Button" parent="Caixa/Painel/Linhas"]

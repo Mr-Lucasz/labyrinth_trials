@@ -8,6 +8,7 @@ extends Control
 @onready var _caixa: Control = %Caixa
 @onready var _ranking: Control = %PainelRanking
 @onready var _enfeites: Node2D = %Enfeites
+@onready var _fundo: TextureRect = $Fundo
 
 var _derrota := false
 
@@ -24,7 +25,9 @@ func _ready() -> void:
 			Global.formatar_tempo(float(Global.resultado.get("tempo", 0.0))),
 			int(Global.resultado.get("posicao", 0))]
 		_principal.text = "Ranking"
-	_enfeites.visible = not _derrota
+	if _derrota:
+		_fundo.texture = Arte.tex("interface/derrota_fundo.png")
+	_enfeites.mostrar("derrota" if _derrota else "vitoria")
 	_principal.pressed.connect(_ao_principal)
 	_menu.pressed.connect(func() -> void:
 		Som.tocar("clique")

@@ -1,16 +1,15 @@
-[gd_scene load_steps=8 format=3 uid="uid://bu5i0yxdab53f"]
+[gd_scene load_steps=7 format=3 uid="uid://bu5i0yxdab53f"]
 
-[ext_resource type="Texture2D" uid="uid://b3ih2y24eab0a" path="res://assets/background.png" id="1_l6cm7"]
 [ext_resource type="Script" uid="uid://b6xqad7cy8uce" path="res://scripts/main_menu.gd" id="1_rtw2f"]
-[ext_resource type="PackedScene" path="res://scenes/tocha.tscn" id="3_tocha"]
-[ext_resource type="PackedScene" path="res://scenes/personagem.tscn" id="4_pers"]
 [ext_resource type="PackedScene" path="res://scenes/painel_ranking.tscn" id="5_rank"]
 [ext_resource type="PackedScene" path="res://scenes/configuracoes.tscn" id="6_config"]
+[ext_resource type="Texture2D" path="res://arte/interface/menu_fundo.png" id="a0_menu_fundo"]
+[ext_resource type="PackedScene" path="res://scenes/cena_viva.tscn" id="a1_cena_viva"]
 
 [sub_resource type="LabelSettings" id="titulo"]
-font_size = 76
+font_size = 66
 font_color = Color(0.937255, 0.988235, 0.929412, 1)
-outline_size = 14
+outline_size = 12
 outline_color = Color(0.106, 0.149, 0.063, 1)
 line_spacing = -8.0
 
@@ -31,17 +30,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_l6cm7")
 expand_mode = 1
+texture = ExtResource("a0_menu_fundo")
+texture_filter = 1
 stretch_mode = 6
 
-[node name="Tocha" parent="." instance=ExtResource("3_tocha")]
-position = Vector2(200, 400)
-scale = Vector2(3.5, 3.5)
-
-[node name="Personagem" parent="." instance=ExtResource("4_pers")]
-position = Vector2(950, 440)
-scale = Vector2(0.65, 0.65)
+[node name="Vivo" parent="." instance=ExtResource("a1_cena_viva")]
 
 [node name="Principal" type="Control" parent="."]
 unique_name_in_owner = true
@@ -55,64 +49,61 @@ mouse_filter = 2
 
 [node name="Titulo" type="Label" parent="Principal"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 16.0
-offset_bottom = 206.0
-grow_horizontal = 2
 text = "LABYRINTH
 TRIALS"
 label_settings = SubResource("titulo")
 horizontal_alignment = 1
 vertical_alignment = 1
+anchor_right = 0.0
+offset_left = 48.0
+offset_top = 26.0
+offset_right = 426.0
+offset_bottom = 196.0
 
 [node name="Botoes" type="VBoxContainer" parent="Principal"]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -190.0
-offset_top = 226.0
-offset_right = 190.0
-offset_bottom = 620.0
-grow_horizontal = 2
-theme_override_constants/separation = 10
+anchors_preset = 0
+offset_left = 87.0
+offset_top = 206.0
+offset_right = 387.0
+offset_bottom = 600.0
+theme_override_constants/separation = 9
 
 [node name="ButtonNovo" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "NOVO"
+theme_override_font_sizes/font_size = 33
 
 [node name="ButtonCarregar" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "CARREGAR"
+theme_override_font_sizes/font_size = 33
 
 [node name="ButtonRanking" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "RANKING"
+theme_override_font_sizes/font_size = 33
 
 [node name="ButtonConfiguracoes" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "CONFIGURAÇÕES"
+theme_override_font_sizes/font_size = 33
 
 [node name="ButtonSobre" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "SOBRE"
+theme_override_font_sizes/font_size = 33
 
 [node name="ButtonSair" type="Button" parent="Principal/Botoes"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 text = "SAIR"
+theme_override_font_sizes/font_size = 33
 
 [node name="PainelNovo" type="CenterContainer" parent="."]
 unique_name_in_owner = true
@@ -134,7 +125,7 @@ theme_override_constants/separation = 14
 
 [node name="Titulo" type="Label" parent="PainelNovo/Painel/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Novo jogo"
 horizontal_alignment = 1
 
@@ -154,7 +145,7 @@ max_length = 24
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.55, 0.45, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
@@ -222,7 +213,7 @@ theme_override_constants/separation = 14
 
 [node name="Titulo" type="Label" parent="PainelCarregar/Painel/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Carregar jogo"
 horizontal_alignment = 1
 
@@ -235,7 +226,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.55, 0.45, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = ""
 horizontal_alignment = 1
 
@@ -269,7 +260,7 @@ theme_override_constants/separation = 14
 
 [node name="Titulo" type="Label" parent="PainelSobre/Painel/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 33
 text = "Sobre"
 horizontal_alignment = 1
 
@@ -284,7 +275,7 @@ horizontal_alignment = 1
 
 [node name="Controles" type="Label" parent="PainelSobre/Painel/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "Mover: WASD ou setas    Correr: Shift
 Pegar, soltar, girar, abrir puzzle: E ou Espaço
 Puzzles: mouse (no das cores, também 1, 2 e 3)

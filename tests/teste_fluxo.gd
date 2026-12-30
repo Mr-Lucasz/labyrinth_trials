@@ -27,7 +27,7 @@ func _executar() -> void:
 	Config.carregar()
 
 	var escolhidos := OS.get_cmdline_user_args()
-	for numero in range(1, 17):
+	for numero in range(1, 18):
 		var nome := "T%d" % numero
 		if not escolhidos.is_empty() and not escolhidos.has(nome):
 			continue
@@ -912,3 +912,123 @@ func _t16() -> void:
 	fase = _cena()
 	verificar(fase.resolvidos["setas"] and not fase.resolvidos["formas"], "checkpoint mantém o resolvido")
 	verificar(Global.tempo_total >= gasto, "checkpoint não devolve tempo")
+
+# --- T17: arte ---
+
+func _visuais_fora_da_grade(raiz: Node, errados: Array[String], ignorar: Node) -> void:
+	for no in raiz.get_children():
+		# O HUD, a pausa e a vinheta são de tela, não do mundo.
+		if no is CanvasLayer or no == ignorar:
+			continue
+		if (no is Sprite2D or no is AnimatedSprite2D) and no.is_visible_in_tree():
+			var s := no as Node2D
+			if not s.global_scale.is_equal_approx(Vector2(5, 5)) or not is_zero_approx(s.global_rotation):
+				errados.append("%s %s" % [no.get_path(), s.global_scale])
+		_visuais_fora_da_grade(no, errados, ignorar)
+
+
+func _diferenca_de_pecas(a: Image, b: Image) -> float:
+	var diferentes := 0
+	for y in a.get_height():
+		for x in a.get_width():
+			var p := a.get_pixel(x, y)
+			var q := b.get_pixel(x, y)
+			if Vector3(p.r - q.r, p.g - q.g, p.b - q.b).length() * 255.0 > 40.0:
+				diferentes += 1
+	return float(diferentes) / (a.get_width() * a.get_height())
+
+
+func _t17() -> void:
+	for dados_fase: Array in [[Global.CENA_FASE1, "fase1"], [Global.CENA_FASE2, "fase2"]]:
+		var nome: String = dados_fase[1]
+		Global.novo_jogo("t17")
+		Global.fase_atual = 1 if nome == "fase1" else 2
+		var fase := await _abrir(dados_fase[0])
+		var cenario: Cenario = fase.get_node("Cenario")
+		await _quadros(4)
+
+		var errados: Array[String] = []
+		_visuais_fora_da_grade(fase, errados, fase.camera.mapa)
+		if not errados.is_empty():
+			print("       fora da grade: %s" % ", ".join(errados))
+		verificar(errados.is_empty(), "%s: todo sprite do mundo em escala 5 e sem rotação" % nome)
+
+		var faces: Array = cenario.dados["faces"]
+		var soltas: Array = cenario.dados["tochas"].filter(func(t: Array) -> bool:
+			return not faces.any(func(r: Array) -> bool:
+				return Rect2(r[0], r[1], r[2], r[3]).has_point(Vector2(t[0], t[1]))))
+		verificar(soltas.is_empty(), "%s: toda tocha está sobre uma face de parede" % nome)
+
+		var paredes: Array = fase.find_children("*", "StaticBody2D", true, false).filter(
+				func(n: Node) -> bool: return n.get_script() != null and n.get_script().resource_path.ends_with("paredes.gd"))
+		var sobre_parede := 0
+		var longe := true
+		var colunas := 0
+		for corpo in cenario.aderecos:
+			var colisor: CollisionShape2D = corpo.get_child(1)
+			var caixa := _ret_colisor(colisor)
+			for parede: Node in paredes:
+				for forma: CollisionShape2D in parede.find_children("*", "CollisionShape2D", true, false):
+					if _ret_colisor(forma).intersects(caixa):
+						sobre_parede += 1
+			for alvo: Node2D in get_tree().get_nodes_in_group("pickable") + fase.find_children("*", "Slot", true, false) \
+					+ fase.find_children("*", "Seta", true, false) + [fase.portal]:
+				if fase.is_ancestor_of(alvo) and caixa.get_center().distance_to(alvo.global_position) < 100.0:
+					longe = false
+			if (corpo.get_child(0) as Sprite2D).texture.resource_path.ends_with("coluna.png"):
+				colunas += 1
+		verificar(not paredes.is_empty() and sobre_parede == 0, "%s: nenhum adereço entra em parede" % nome)
+		verificar(longe, "%s: adereços a 100 ou mais de item, slot, seta e portal" % nome)
+		verificar(colunas <= 3, "%s: no máximo 3 colunas quebradas" % nome)
+
+		Config.definir_efeitos_visuais("reduzidos")
+		await _quadros(2)
+		var sombras := get_tree().get_nodes_in_group("luz_com_sombra").filter(
+				func(l: PointLight2D) -> bool: return l.shadow_enabled)
+		var particulas := fase.find_children("*", "CPUParticles2D", true, false).filter(
+				func(p: CPUParticles2D) -> bool: return p.emitting)
+		verificar(sombras.is_empty() and particulas.is_empty(), "%s: reduzidos desliga sombras e partículas" % nome)
+		Config.definir_efeitos_visuais("completos")
+		await _quadros(2)
+		verificar(get_tree().get_nodes_in_group("luz_com_sombra").all(
+				func(l: PointLight2D) -> bool: return l.shadow_enabled)
+				and fase.get_node("Atmosfera").find_children("*", "CPUParticles2D", true, false).all(
+				func(p: CPUParticles2D) -> bool: return p.emitting), "%s: completos religa na hora" % nome)
+
+	# As nove peças do quebra-cabeça diferem duas a duas.
+	var folha := (load("res://arte/puzzles/pecas.png") as Texture2D).get_image()
+	var lado := folha.get_height() / 3
+	var pecas: Array[Image] = []
+	for i in 9:
+		pecas.append(folha.get_region(Rect2i(i % 3 * lado, i / 3 * lado, lado, lado)))
+	var menor := 1.0
+	for i in 9:
+		for j in range(i + 1, 9):
+			menor = minf(menor, _diferenca_de_pecas(pecas[i], pecas[j]))
+	verificar(menor >= 0.45, "as 9 peças diferem em 45%% ou mais dos pixels (menor: %.0f%%)" % (menor * 100.0))
+
+	# Save antigo com jogador e item onde agora há um adereço.
+	Global.novo_jogo("t17")
+	var fase1 := await _abrir(Global.CENA_FASE1)
+	var cenario1: Cenario = fase1.get_node("Cenario")
+	var colisor_barril: CollisionShape2D = cenario1.aderecos[1].get_child(1)
+	var no_barril := colisor_barril.global_position
+	var estado: Dictionary = fase1.coletar_estado()
+	estado["jogador"] = [no_barril.x, no_barril.y - Jogador.PES.y]
+	estado["itens"]["Bola"] = [no_barril.x, no_barril.y]
+	Global.estado_fase1 = estado
+	fase1 = await _abrir(Global.CENA_FASE1)
+	await _quadros(6)
+	var jogador: Jogador = fase1.jogador
+	var bola: Pickable = fase1.get_node("Bola")
+	var colisor_pes: CollisionShape2D = jogador.get_node("CollisionShape2D")
+	var caixa_barril := _ret_colisor((fase1.get_node("Cenario") as Cenario).aderecos[1].get_child(1))
+	verificar(not _ret_colisor(colisor_pes).intersects(caixa_barril)
+			and jogador.pos_pes().distance_to(no_barril) <= 400.0, "save sobre adereço: jogador recarrega livre")
+	verificar(not _bloqueado(bola.global_position, 39.0)
+			and bola.global_position.distance_to(no_barril) <= 400.0, "save sobre adereço: item recarrega livre")
+	var antes := jogador.pos_pes()
+	await _segurar(["mover_baixo"], 0.15)
+	await _segurar(["mover_cima"], 0.15)
+	await _segurar(["mover_esquerda"], 0.15)
+	verificar(jogador.pos_pes().distance_to(antes) > 1.0, "save sobre adereço: o jogador consegue andar")

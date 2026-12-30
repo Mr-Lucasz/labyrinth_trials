@@ -1,22 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="Texture2D" uid="uid://msdli2ch00" path="res://sprite/spriteJogador.png" id="1_frente"]
-
-[sub_resource type="AtlasTexture" id="q0"]
-atlas = ExtResource("1_frente")
-region = Rect2(682, 1, 341, 511)
-
-[sub_resource type="SpriteFrames" id="quadros"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("q0")
-}],
-"loop": true,
-"name": &"parado_frente",
-"speed": 5.0
-}]
+[ext_resource type="SpriteFrames" path="res://arte/personagem_quadros.tres" id="a0_personagem_quadros"]
 
 [node name="Personagem" type="AnimatedSprite2D"]
-sprite_frames = SubResource("quadros")
-animation = &"parado_frente"
+sprite_frames = ExtResource("a0_personagem_quadros")
+animation = &"parado_baixo"

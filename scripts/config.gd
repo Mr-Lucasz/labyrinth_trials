@@ -1,9 +1,13 @@
 extends Node
-## Volume e tela cheia, gravados em config.cfg.
+## Volume, tela cheia e efeitos visuais, gravados em config.cfg.
+
+signal efeitos_mudaram
 
 var musica := 0.6
 var efeitos := 0.8
 var tela_cheia := false
+## "completos" ou "reduzidos" (luz, sombras e partículas; "efeitos" é o volume).
+var efeitos_visuais := "completos"
 
 
 func _ready() -> void:
@@ -20,12 +24,15 @@ func carregar() -> void:
 	musica = 0.6
 	efeitos = 0.8
 	tela_cheia = false
+	efeitos_visuais = "completos"
 	var arquivo := ConfigFile.new()
 	if not FileAccess.file_exists(caminho()) or arquivo.load(caminho()) != OK:
 		return
 	musica = clampf(float(arquivo.get_value("audio", "musica", musica)), 0.0, 1.0)
 	efeitos = clampf(float(arquivo.get_value("audio", "efeitos", efeitos)), 0.0, 1.0)
 	tela_cheia = bool(arquivo.get_value("video", "tela_cheia", tela_cheia))
+	if str(arquivo.get_value("video", "efeitos_visuais", "")) == "reduzidos":
+		efeitos_visuais = "reduzidos"
 
 
 func salvar() -> void:
@@ -33,6 +40,7 @@ func salvar() -> void:
 	arquivo.set_value("audio", "musica", musica)
 	arquivo.set_value("audio", "efeitos", efeitos)
 	arquivo.set_value("video", "tela_cheia", tela_cheia)
+	arquivo.set_value("video", "efeitos_visuais", efeitos_visuais)
 	DirAccess.make_dir_recursive_absolute(Global.pasta)
 	if arquivo.save(caminho()) != OK:
 		push_warning("Não foi possível salvar as configurações.")
@@ -66,6 +74,12 @@ func definir_tela_cheia(valor: bool) -> void:
 	tela_cheia = valor
 	aplicar()
 	salvar()
+
+
+func definir_efeitos_visuais(valor: String) -> void:
+	efeitos_visuais = "reduzidos" if valor == "reduzidos" else "completos"
+	salvar()
+	efeitos_mudaram.emit()
 
 
 func _aplicar_volume(barramento: String, valor: float) -> void:

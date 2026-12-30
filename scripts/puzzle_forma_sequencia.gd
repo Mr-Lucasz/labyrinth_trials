@@ -3,6 +3,12 @@ extends Node2D
 
 signal puzzle_concluido
 
+## Casas da moldura, em pixels de arte a partir do centro dela.
+const COLUNA := 26.0
+const LINHA := 21.0
+const PRIMEIRA_LINHA := -23.0
+const CASA := Vector2(110, 100)
+
 var resolvido := false
 var _ativo := false
 
@@ -10,10 +16,33 @@ var _ativo := false
 
 
 func _ready() -> void:
+	_montar_arte()
 	for slot in slots:
 		slot.peca_interativa.forma_alterada.connect(verificar_solucao)
 	_embaralhar()
 	_atualizar_feedbacks()
+
+
+## Casas, formas e áreas de clique vão para onde a moldura as desenha.
+func _montar_arte() -> void:
+	var moldura: Sprite2D = $GridSprite
+	moldura.material = Arte.sem_luz()
+	Arte.ajustar(moldura)
+	var forma := RectangleShape2D.new()
+	forma.size = CASA
+	for i in slots.size():
+		var slot: Node2D = slots[i]
+		var centro := moldura.global_position + Vector2((i % 3 - 1) * COLUNA, PRIMEIRA_LINHA + (i / 3) * LINHA) * Arte.U
+		slot.global_transform = Transform2D(0.0, centro)
+		var peca: Node2D = slot.get_node("forma_interativa")
+		peca.global_transform = Transform2D(0.0, centro)
+		(peca.get_node("CollisionShape2D") as CollisionShape2D).shape = forma
+		var sprite: Sprite2D = peca.get_node("Sprite2D")
+		sprite.material = Arte.sem_luz()
+		Arte.ajustar(sprite)
+		var certo: Sprite2D = slot.get_node("FeedbackSprite")
+		certo.material = Arte.sem_luz()
+		Arte.ajustar(certo, centro)
 
 
 func set_interacao(ativo: bool) -> void:
@@ -59,4 +88,3 @@ func _atualizar_feedbacks() -> void:
 	for slot in slots:
 		var feedback: Sprite2D = slot.get_node("FeedbackSprite")
 		feedback.visible = (_ativo or resolvido) and slot.peca_interativa.forma_atual == slot.forma_correta
-		feedback.modulate = Color(1, 1, 1, 0.5)

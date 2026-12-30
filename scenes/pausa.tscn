@@ -44,7 +44,7 @@ theme_override_constants/separation = 12
 
 [node name="Titulo" type="Label" parent="Raiz/Menu/Painel/Caixa"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 text = "Pausado"
 horizontal_alignment = 1
 

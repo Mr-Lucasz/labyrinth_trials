@@ -2,8 +2,6 @@ class_name Pickable
 extends StaticBody2D
 ## Item que o jogador carrega (formas e números da fase 1).
 
-const ESCALA_CARREGADO := 0.55
-
 @export var item_type: String = ""   # "Triangulo", "Circulo", "Quadrado" ou "Numero1".."Numero3"
 
 ## Peça certa já encaixada não sai mais do lugar.
@@ -11,19 +9,30 @@ var travado := false
 var slot_atual: Slot = null
 var carregado := false
 
-var _escala := Vector2.ONE
-var _cor := Color.WHITE
-var _escala_sprite := Vector2.ONE
-var _tween: Tween
+var _destaque := false
+var _nome := ""
 
 @onready var _sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
 	add_to_group("pickable")
-	_escala = scale
-	_cor = modulate
-	_escala_sprite = _sprite.scale
+	_nome = item_type.to_lower()
+	_sprite.material = Arte.sem_luz()
+	_vestir()
+
+
+func _process(_delta: float) -> void:
+	Arte.ajustar(_sprite, global_position)
+
+
+## Textura conforme o estado: no chão, em destaque ou na mão.
+func _vestir() -> void:
+	var sufixo := "_destaque" if _destaque else ""
+	if carregado and not eh_forma():
+		sufixo = "_mao"
+	_sprite.texture = Arte.tex("itens/%s%s.png" % [_nome, sufixo])
+	Arte.ajustar(_sprite, global_position)
 
 
 func eh_forma() -> bool:
@@ -43,29 +52,26 @@ func interagir(jogador: Node2D) -> void:
 
 
 func set_destaque(ativo: bool) -> void:
-	modulate = Color(1.35, 1.35, 1.0) if ativo else _cor
-	if _tween != null:
-		_tween.kill()
-	_tween = create_tween()
-	_tween.tween_property(_sprite, "scale", _escala_sprite * (1.06 if ativo else 1.0), 0.12)
+	_destaque = ativo
+	_vestir()
 
 
 func ser_pego() -> void:
 	if slot_atual != null:
 		slot_atual.liberar()
-	set_destaque(false)
 	carregado = true
+	_destaque = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	z_index = 101
-	scale = _escala * ESCALA_CARREGADO
+	_vestir()
 
 
 func deixar_no_chao(posicao: Vector2) -> void:
 	carregado = false
 	global_position = posicao
-	scale = _escala
 	z_index = 1
 	$CollisionShape2D.set_deferred("disabled", false)
+	_vestir()
 
 
 ## Pisca em vermelho quando a ordem dos números está errada.

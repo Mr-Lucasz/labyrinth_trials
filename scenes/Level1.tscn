@@ -1,18 +1,8 @@
-[gd_scene load_steps=40 format=3 uid="uid://cyqqyiphxnnc1"]
+[gd_scene load_steps=46 format=3 uid="uid://cyqqyiphxnnc1"]
 
-[ext_resource type="Texture2D" uid="uid://etach0bxs0c" path="res://maps/mapafase1.png" id="1_odhdn"]
 [ext_resource type="PackedScene" uid="uid://bpviuslabowc7" path="res://scenes/jogador.tscn" id="2_dw26h"]
 [ext_resource type="Script" uid="uid://ml5hng0ot0ag" path="res://scripts/Level1Manager.gd" id="4_level_manager"]
-[ext_resource type="Texture2D" uid="uid://b8pdl4hoip2rn" path="res://assets/campo_formula.png" id="5_4dyl1"]
-[ext_resource type="Texture2D" uid="uid://dxow6gi1fo24j" path="res://assets/bola.png" id="6_jxjwb"]
-[ext_resource type="Texture2D" uid="uid://dl6bb5tf5ener" path="res://assets/triangulo.png" id="7_2meft"]
-[ext_resource type="Texture2D" uid="uid://djoakljlqy3s6" path="res://assets/quadrado.png" id="8_0xqs2"]
 [ext_resource type="Script" uid="uid://b5l7glu5w6hg8" path="res://scripts/Pickable.gd" id="8_ipmer"]
-[ext_resource type="Texture2D" uid="uid://b5xm6e1vpopi3" path="res://assets/numero_um.png" id="9_ipmer"]
-[ext_resource type="Texture2D" uid="uid://b73l6fuj5l0aa" path="res://assets/numero_dois.png" id="10_av1gt"]
-[ext_resource type="Texture2D" uid="uid://bwr28ixrbgqts" path="res://assets/numero_tres.png" id="11_r7dij"]
-[ext_resource type="Texture2D" uid="uid://d4lfd2pe5ltfd" path="res://assets/setas.png" id="12_2meft"]
-[ext_resource type="Texture2D" uid="uid://dm23r0k7idper" path="res://assets/setaRedonda.png" id="13_0xqs2"]
 [ext_resource type="Script" uid="uid://d3s7r2mnh3bbn" path="res://scripts/Slot.gd" id="14_0xqs2"]
 [ext_resource type="Script" path="res://scripts/paredes.gd" id="18_paredes"]
 [ext_resource type="Script" path="res://scripts/seta.gd" id="19_seta"]
@@ -20,6 +10,30 @@
 [ext_resource type="Script" path="res://scripts/camera_jogo.gd" id="21_camera"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="22_hud"]
 [ext_resource type="PackedScene" path="res://scenes/pausa.tscn" id="23_pausa"]
+[ext_resource type="PackedScene" path="res://scenes/cenario.tscn" id="a0_cenario"]
+[ext_resource type="Texture2D" path="res://arte/itens/gabarito.png" id="a1_gabarito"]
+[ext_resource type="Texture2D" path="res://arte/itens/painel_formas.png" id="a2_painel_formas"]
+[ext_resource type="Texture2D" path="res://arte/itens/pista3.png" id="a3_pista3"]
+[ext_resource type="Texture2D" path="res://arte/itens/pista1.png" id="a4_pista1"]
+[ext_resource type="Texture2D" path="res://arte/itens/pista2.png" id="a5_pista2"]
+[ext_resource type="Texture2D" path="res://arte/itens/triangulo.png" id="a6_triangulo"]
+[ext_resource type="Texture2D" path="res://arte/itens/circulo.png" id="a7_circulo"]
+[ext_resource type="Texture2D" path="res://arte/itens/quadrado.png" id="a8_quadrado"]
+[ext_resource type="Texture2D" path="res://arte/itens/numero1.png" id="a9_numero1"]
+[ext_resource type="Texture2D" path="res://arte/itens/numero2.png" id="a10_numero2"]
+[ext_resource type="Texture2D" path="res://arte/itens/numero3.png" id="a11_numero3"]
+[ext_resource type="Texture2D" path="res://arte/itens/setas.png" id="a12_setas"]
+[ext_resource type="Texture2D" path="res://arte/aderecos/portal_fase1.png" id="a13_portal_fase1"]
+[ext_resource type="Script" path="res://scripts/atmosfera.gd" id="a14_atmosfera"]
+[ext_resource type="FontFile" path="res://fonts/PixelifySans-VariableFont_wght.ttf" id="fonte_pix"]
+
+[sub_resource type="FontVariation" id="fonte_estreita"]
+base_font = ExtResource("fonte_pix")
+opentype_features = {
+1818847073: 0
+}
+spacing_glyph = -1
+spacing_space = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jxjwb"]
 size = Vector2(86, 108)
@@ -69,163 +83,130 @@ radius = 90.3549
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_portal"]
 size = Vector2(166, 100)
 
+[sub_resource type="PlaceholderTexture2D" id="tamanho_mapa"]
+size = Vector2(1536, 1024)
+
+[sub_resource type="CanvasItemMaterial" id="sem_luz"]
+light_mode = 1
+
 [node name="Level1" type="Node2D"]
 script = ExtResource("4_level_manager")
+y_sort_enabled = true
 
 [node name="Sprite2D (mapafase1)" type="Sprite2D" parent="."]
 position = Vector2(1837, -1144)
 scale = Vector2(2.37662, 2.24)
-texture = ExtResource("1_odhdn")
-
-[node name="Passagens" type="Node2D" parent="Sprite2D (mapafase1)"]
-
-[node name="FaceA" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(-163, -167)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(233, 366, 43, 90)
-
-[node name="ChaoA" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(-163, -77)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(700, 435, 43, 120)
-
-[node name="FaceB" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(41, -272)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(1108, 225, 42, 90)
-
-[node name="ChaoB" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(40, -182)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(1050, 335, 44, 110)
-
-[node name="ChaoNumeros" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(340, 188)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(1040, 700, 42, 40)
-
-[node name="ChaoSaida" type="Sprite2D" parent="Sprite2D (mapafase1)/Passagens"]
-position = Vector2(300, 418)
-texture = ExtResource("1_odhdn")
-centered = false
-region_enabled = true
-region_rect = Rect2(970, 930, 82, 78)
+visible = false
+texture = SubResource("tamanho_mapa")
 
 [node name="Paredes" type="StaticBody2D" parent="." node_paths=PackedStringArray("mapa")]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("18_paredes")
 mapa = NodePath("../Sprite2D (mapafase1)")
-retangulos = Array[Rect2]([Rect2(8, 8, 1520, 157), Rect2(8, 8, 49, 1000), Rect2(1483, 8, 47, 917), Rect2(8, 858, 889, 150), Rect2(437, 50, 43, 240), Rect2(435, 258, 213, 147), Rect2(605, 258, 43, 177), Rect2(435, 555, 213, 148), Rect2(435, 555, 43, 303), Rect2(57, 258, 220, 148), Rect2(233, 258, 44, 198), Rect2(57, 555, 220, 148), Rect2(233, 512, 44, 245), Rect2(808, 48, 44, 282), Rect2(808, 440, 342, 188), Rect2(1108, 368, 42, 300), Rect2(1108, 368, 375, 148), Rect2(1108, 48, 42, 267), Rect2(808, 700, 44, 158), Rect2(1108, 740, 42, 118), Rect2(1068, 858, 82, 72), Rect2(1150, 742, 130, 183), Rect2(1280, 742, 85, 110), Rect2(1365, 742, 165, 183), Rect2(-40, 1016, 1616, 40), Rect2(1528, 900, 40, 150)])
+dados = "res://arte/fase1/mapa.json"
 
-[node name="FormaSetas" type="Sprite2D" parent="."]
-position = Vector2(2333, -1998)
-rotation = -0.0116042
-scale = Vector2(2.4708, 2.53008)
-texture = ExtResource("12_2meft")
+[node name="Cenario" parent="." instance=ExtResource("a0_cenario")]
+fase = "fase1"
+
+[node name="FormaSetas" type="Sprite2D" parent="." groups=["grade"]]
+texture = ExtResource("a1_gabarito")
+z_index = -4
+scale = Vector2(5, 5)
+position = Vector2(2330, -2035)
+material = SubResource("sem_luz")
 
 [node name="PainelFormas" type="Node2D" parent="."]
 position = Vector2(-28, 606)
 
-[node name="Formas" type="Sprite2D" parent="PainelFormas"]
-position = Vector2(269, -1875)
-rotation = -1.56796
-scale = Vector2(0.97124, 1.2871)
-texture = ExtResource("5_4dyl1")
+[node name="Formas" type="Sprite2D" parent="PainelFormas" groups=["grade"]]
+texture = ExtResource("a2_painel_formas")
+z_index = -4
+scale = Vector2(5, 5)
+position = Vector2(277, -1883)
+material = SubResource("sem_luz")
 
 [node name="TextoFormas" type="Label" parent="."]
-offset_left = 147.0
-offset_top = -1637.0
-offset_right = 566.0
-offset_bottom = -1388.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.99, 0.74, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.03, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 34
-text = "Ache as três formas
-e traga para o painel"
+material = SubResource("sem_luz")
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.03, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 145
+offset_top = -1621
+offset_right = 229
+offset_bottom = -1589
+scale = Vector2(5, 5)
+theme_override_constants/outline_size = 3
+theme_override_constants/line_spacing = -6
+theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = SubResource("fonte_estreita")
+text = "Ache as três\nformas e traga\npara o painel"
 
 [node name="TextoSetas" type="Label" parent="."]
-offset_left = 2037.0
-offset_top = -2273.0
-offset_right = 2645.0
-offset_bottom = -2188.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.99, 0.74, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.03, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 48
-text = "Copie o gabarito"
+material = SubResource("sem_luz")
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.03, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 2071
+offset_top = -1675
+offset_right = 2171
+offset_bottom = -1659
+scale = Vector2(5, 5)
+theme_override_constants/outline_size = 4
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 11
+text = "Copie o gabarito"
 
 [node name="TextoNumeros" type="Label" parent="."]
-offset_left = 2745.0
-offset_top = -1390.0
-offset_right = 3536.0
-offset_bottom = -1140.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.99, 0.74, 1)
-theme_override_colors/font_outline_color = Color(0.07, 0.09, 0.03, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 52
-text = "Três números pintados:
-leia do mais ao sul
-ao mais ao norte"
+material = SubResource("sem_luz")
+theme_override_colors/font_color = Color(1, 0.96, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.06, 0.05, 0.03, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
+offset_left = 2790
+offset_top = -1375
+offset_right = 2930
+offset_bottom = -1331
+scale = Vector2(5, 5)
+theme_override_constants/outline_size = 4
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 11
+text = "Três números pintados:\nleia do mais ao sul\nao mais ao norte"
 
 [node name="Node2D4" type="Node2D" parent="."]
 position = Vector2(1248, -1516)
 
-[node name="Label" type="Label" parent="Node2D4"]
-offset_left = -35.9999
-offset_top = -76.0001
-offset_right = 21.0001
-offset_bottom = 64.9999
-rotation = -0.0140892
-mouse_filter = 2
-theme_override_font_sizes/font_size = 100
-text = "3"
+[node name="Pista" type="Sprite2D" parent="Node2D4" groups=["grade"]]
+z_index = -4
+material = SubResource("sem_luz")
+position = Vector2(-8, -5)
+scale = Vector2(5, 5)
+texture = ExtResource("a3_pista3")
 
 [node name="Node2D5" type="Node2D" parent="."]
 position = Vector2(2944, -2055)
 
-[node name="Label" type="Label" parent="Node2D5"]
-offset_left = -35.9999
-offset_top = -76.0001
-offset_right = 21.0001
-offset_bottom = 64.9999
-rotation = -0.0140892
-mouse_filter = 2
-theme_override_font_sizes/font_size = 100
-text = "1"
+[node name="Pista" type="Sprite2D" parent="Node2D5" groups=["grade"]]
+z_index = -4
+material = SubResource("sem_luz")
+position = Vector2(-8, -5)
+scale = Vector2(5, 5)
+texture = ExtResource("a4_pista1")
 
 [node name="Node2D3" type="Node2D" parent="."]
 position = Vector2(1587, -564)
 
-[node name="Label" type="Label" parent="Node2D3"]
-offset_left = -35.9999
-offset_top = -76.0001
-offset_right = 21.0001
-offset_bottom = 64.9999
-rotation = -0.0140892
-mouse_filter = 2
-theme_override_font_sizes/font_size = 100
-text = "2"
+[node name="Pista" type="Sprite2D" parent="Node2D3" groups=["grade"]]
+z_index = -8
+material = SubResource("sem_luz")
+position = Vector2(-7, -5)
+scale = Vector2(5, 5)
+texture = ExtResource("a5_pista2")
 
 [node name="Triangulo" type="StaticBody2D" parent="." groups=["pickable"]]
 z_index = 1
@@ -236,8 +217,8 @@ script = ExtResource("8_ipmer")
 item_type = "Triangulo"
 
 [node name="Sprite2D" type="Sprite2D" parent="Triangulo"]
-rotation = -1.5787
-texture = ExtResource("7_2meft")
+texture = ExtResource("a6_triangulo")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Triangulo"]
 position = Vector2(9, -14)
@@ -252,7 +233,8 @@ script = ExtResource("8_ipmer")
 item_type = "Circulo"
 
 [node name="Sprite2D" type="Sprite2D" parent="Bola"]
-texture = ExtResource("6_jxjwb")
+texture = ExtResource("a7_circulo")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bola"]
 shape = SubResource("CircleShape2D_2meft")
@@ -266,7 +248,8 @@ script = ExtResource("8_ipmer")
 item_type = "Quadrado"
 
 [node name="Sprite2D" type="Sprite2D" parent="Quadrado"]
-texture = ExtResource("8_0xqs2")
+texture = ExtResource("a8_quadrado")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Quadrado"]
 position = Vector2(-2.5, -1.5)
@@ -282,7 +265,8 @@ script = ExtResource("8_ipmer")
 item_type = "Numero1"
 
 [node name="Sprite2D" type="Sprite2D" parent="Numero1"]
-texture = ExtResource("9_ipmer")
+texture = ExtResource("a9_numero1")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Numero1"]
 position = Vector2(0.5, 0)
@@ -298,7 +282,8 @@ script = ExtResource("8_ipmer")
 item_type = "Numero2"
 
 [node name="Sprite2D" type="Sprite2D" parent="Numero2"]
-texture = ExtResource("10_av1gt")
+texture = ExtResource("a10_numero2")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Numero2"]
 position = Vector2(-0.5, -1.5)
@@ -314,7 +299,8 @@ script = ExtResource("8_ipmer")
 item_type = "Numero3"
 
 [node name="Sprite2D" type="Sprite2D" parent="Numero3"]
-texture = ExtResource("11_r7dij")
+texture = ExtResource("a11_numero3")
+scale = Vector2(5, 5)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Numero3"]
 position = Vector2(0, -2)
@@ -417,9 +403,10 @@ passos_inicial = 0
 passos_alvo = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="ArrowSlots/Seta1"]
-position = Vector2(1, 6)
-scale = Vector2(0.203125, 0.172852)
-texture = ExtResource("13_0xqs2")
+texture = ExtResource("a12_setas")
+scale = Vector2(5, 5)
+hframes = 4
+vframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ArrowSlots/Seta1"]
 position = Vector2(0, 3)
@@ -435,9 +422,10 @@ passos_inicial = 1
 passos_alvo = 0
 
 [node name="Sprite2D" type="Sprite2D" parent="ArrowSlots/Seta2"]
-position = Vector2(0.0253105, -0.999655)
-scale = Vector2(0.205322, 0.177734)
-texture = ExtResource("13_0xqs2")
+texture = ExtResource("a12_setas")
+scale = Vector2(5, 5)
+hframes = 4
+vframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ArrowSlots/Seta2"]
 position = Vector2(3.04971, -1.92341)
@@ -453,9 +441,10 @@ passos_inicial = 3
 passos_alvo = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="ArrowSlots/Seta3"]
-position = Vector2(0.249982, 1.75008)
-scale = Vector2(0.200683, 0.185059)
-texture = ExtResource("13_0xqs2")
+texture = ExtResource("a12_setas")
+scale = Vector2(5, 5)
+hframes = 4
+vframes = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ArrowSlots/Seta3"]
 shape = SubResource("CircleShape2D_2ouud")
@@ -464,7 +453,10 @@ shape = SubResource("CircleShape2D_2ouud")
 position = Vector2(3154, -342)
 collision_layer = 0
 script = ExtResource("20_portal")
-raio_desenho = Vector2(92, 110)
+raio_desenho = Vector2(70, 90)
+deslocamento_desenho = Vector2(-4, -183)
+espiral = ExtResource("a13_portal_fase1")
+canto_espiral = Vector2(3000, -680)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Portal"]
 shape = SubResource("RectangleShape2D_portal")
@@ -477,6 +469,12 @@ position = Vector2(2319, -187)
 script = ExtResource("21_camera")
 alvo = NodePath("../Jogador")
 mapa = NodePath("../Sprite2D (mapafase1)")
+
+[node name="Atmosfera" type="Node2D" parent="." node_paths=PackedStringArray("cenario", "jogador", "portal")]
+script = ExtResource("a14_atmosfera")
+cenario = NodePath("../Cenario")
+jogador = NodePath("../Jogador")
+portal = NodePath("../Portal")
 
 [node name="HUD" parent="." instance=ExtResource("22_hud")]
 

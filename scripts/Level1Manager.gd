@@ -3,11 +3,6 @@ extends Node2D
 
 const TITULO := "Fase 1 — A Masmorra"
 const PUZZLES: Array[String] = ["formas", "numeros", "setas"]
-const ICONES: Array[Texture2D] = [
-	preload("res://assets/quadrado.png"),
-	preload("res://assets/numero_um.png"),
-	preload("res://assets/setaRedonda.png"),
-]
 const DICAS := {
 	"formas": "Triângulo a sudoeste, círculo ao norte, quadrado a nordeste.",
 	"numeros": "Comece pelo número pintado mais ao sul e termine no mais ao norte.",
@@ -39,9 +34,10 @@ func _ready() -> void:
 	for seta: Seta in setas:
 		seta.girada.connect(_ao_girar)
 	portal.atravessado.connect(_ao_atravessar)
-	hud.configurar(TITULO, ICONES)
+	hud.configurar(TITULO, 1)
 	if not Global.estado_fase1.is_empty():
 		aplicar_estado(Global.estado_fase1)
+		($Cenario as Cenario).desencalhar.call_deferred(jogador, itens)
 	camera.reposicionar()
 	hud.mensagem(TITULO)
 	salvar_progresso()

@@ -1,7 +1,12 @@
 extends Control
 ## Menu principal e seus painéis.
 
+const FUNDO_PAINEL := preload("res://arte/interface/menu_painel_fundo.png")
+
 @onready var _principal: Control = %Principal
+@onready var _fundo: TextureRect = $Fundo
+@onready var _vivo: Node2D = $Vivo
+@onready var _fundo_menu: Texture2D = _fundo.texture
 @onready var _novo: Button = %ButtonNovo
 @onready var _carregar: Button = %ButtonCarregar
 @onready var _painel_novo: Control = %PainelNovo
@@ -71,6 +76,7 @@ func _abrir(origem: Button) -> void:
 	Som.tocar("clique")
 	_botao_de_volta = origem
 	_principal.hide()
+	_compor(true)
 
 
 func _voltar() -> void:
@@ -78,9 +84,16 @@ func _voltar() -> void:
 			_painel_ranking, _configuracoes]:
 		painel.hide()
 	_principal.show()
+	_compor(false)
 	_atualizar_carregar()
 	if _botao_de_volta != null:
 		_botao_de_volta.grab_focus()
+
+
+## Com um painel aberto, sai a coluna de madeira e o fundo fica centralizado.
+func _compor(com_painel: bool) -> void:
+	_fundo.texture = FUNDO_PAINEL if com_painel else _fundo_menu
+	_vivo.mostrar("painel" if com_painel else "menu")
 
 
 func _abrir_novo() -> void:

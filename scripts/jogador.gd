@@ -12,13 +12,18 @@ const ACELERACAO := 3200.0
 const ATRITO := 4200.0
 const FATOR_CARREGANDO := 0.85
 const PES := Vector2(0, 96)
+## Distância entre a base de um objeto e o y usado para ordená-lo com o jogador.
+const ORDEM := 100.0
 const ALCANCE_SLOT := 190.0
 const DISTANCIA_SOLTAR := 80.0
 const RAIO_ITEM := 40.0
 const MASCARA_MUNDO := 2
 const MASCARA_ITENS := 4
-const PASSO_ANDANDO := 0.32
-const PASSO_CORRENDO := 0.22
+## Os passos saem nos quadros de contato da caminhada.
+const QUADROS_DE_PASSO: Array[int] = [0, 4]
+const INTERVALO_MINIMO_PASSO := 0.18
+## Canto do sprite 32x58 em relação à posição do jogador (linha dos pés = 56).
+const CANTO_SPRITE := Vector2(-80, -162)
 
 ## Sem movimento nem interação.
 var travado := false
@@ -28,7 +33,9 @@ var alvo: Node2D = null
 var olhando := Vector2.DOWN
 
 var _dica := ""
-var _tempo_passo := 0.0
+var _desde_passo := 0.0
+
+var _sombra: Sprite2D
 
 @onready var _anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var _detector: Area2D = $PickupDetector
@@ -36,13 +43,21 @@ var _tempo_passo := 0.0
 
 
 func _ready() -> void:
-	queue_redraw()
+	_anim.frame_changed.connect(_soar_passo)
+	var sombra := Sprite2D.new()
+	sombra.texture = Arte.tex("aderecos/sombra_jogador.png")
+	sombra.z_as_relative = false
+	sombra.z_index = Cenario.Z_SOMBRA
+	add_child(sombra)
+	Arte.ajustar(sombra, global_position + Vector2(5.0, 112.0))
+	_sombra = sombra
+	_animar()
 
 
-func _draw() -> void:
-	# Sombra sob os pés (desenhada atrás do corpo).
-	draw_set_transform(Vector2(0, 112), 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, 56.0, Color(0, 0, 0, 0.25))
+## O desenho fica na grade de arte mesmo com o corpo em posição quebrada.
+func _process(_delta: float) -> void:
+	_anim.global_position = Arte.na_grade(global_position + CANTO_SPRITE)
+	_sombra.global_position = Arte.na_grade(global_position + Vector2(5.0, 112.0))
 
 
 func _physics_process(delta: float) -> void:
@@ -68,7 +83,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			olhando = Vector2.DOWN if direcao.y > 0.0 else Vector2.UP
 	_animar()
-	_soar_passos(delta, correndo)
+	_desde_passo += delta
 	_levar_item()
 	_atualizar_alvo()
 	if Input.is_action_just_pressed("interagir"):
@@ -237,36 +252,26 @@ func _circulo_ocupado(ponto: Vector2, mascara: int) -> bool:
 
 
 func _animar() -> void:
+	var sentido := "baixo"
+	if olhando == Vector2.UP:
+		sentido = "cima"
+	elif olhando == Vector2.LEFT:
+		sentido = "esquerda"
+	elif olhando == Vector2.RIGHT:
+		sentido = "direita"
 	var rapidez := velocity.length()
-	if rapidez > 10.0:
-		var animacao := &"andando_down"
-		if olhando == Vector2.UP:
-			animacao = &"andando_up"
-		elif olhando == Vector2.LEFT:
-			animacao = &"andando_ladoL"
-		elif olhando == Vector2.RIGHT:
-			animacao = &"andando_ladoR"
-		_anim.speed_scale = maxf(rapidez / VEL_ANDAR, 0.6)
-		_anim.play(animacao)
-		return
-	_anim.speed_scale = 1.0
-	if olhando == Vector2.DOWN:
-		_anim.play(&"parado_frente")
-	elif olhando == Vector2.UP:
-		_anim.play(&"parado_costa")
-	else:
-		var esquerda := olhando == Vector2.LEFT
-		_anim.animation = &"andando_ladoL" if esquerda else &"andando_ladoR"
-		_anim.pause()
-		_anim.frame = 1 if esquerda else 0
+	var andando := rapidez > 10.0 and not travado
+	var nome := "%s%s_%s" % ["carregar_" if carregado != null else "",
+			"andar" if andando else "parado", sentido]
+	_anim.speed_scale = maxf(rapidez / VEL_ANDAR, 0.6) if andando else 1.0
+	if _anim.animation != StringName(nome) or not _anim.is_playing():
+		_anim.play(nome)
 
 
-func _soar_passos(delta: float, correndo: bool) -> void:
-	if get_real_velocity().length() < 60.0:
-		_tempo_passo = 0.0
+func _soar_passo() -> void:
+	if not String(_anim.animation).contains("andar") or not QUADROS_DE_PASSO.has(_anim.frame):
 		return
-	_tempo_passo += delta
-	var intervalo := PASSO_CORRENDO if correndo else PASSO_ANDANDO
-	if _tempo_passo >= intervalo:
-		_tempo_passo = 0.0
-		Som.tocar("passo")
+	if get_real_velocity().length() < 60.0 or _desde_passo < INTERVALO_MINIMO_PASSO:
+		return
+	_desde_passo = 0.0
+	Som.tocar("passo")

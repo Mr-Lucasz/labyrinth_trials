@@ -10,12 +10,6 @@ signal clicada
 			sprite.frame = valor
 @export var id_peca_correta: int = 0
 
-## Fundo opaco: várias peças da figura são quase só transparência.
-var cor_fundo := Color(0.86, 0.8, 0.62):
-	set(valor):
-		cor_fundo = valor
-		queue_redraw()
-
 @onready var sprite: Sprite2D = $Sprite2D
 
 
@@ -29,9 +23,11 @@ func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> vo
 		clicada.emit()
 
 
-func _draw() -> void:
-	draw_set_transform_matrix(sprite.transform)
-	draw_rect(sprite.get_rect(), cor_fundo)
+## Contorno da peça: certa (verde com visto), marcada (amarelo) ou nenhum.
+func marcar(selecionada: bool, certa: bool) -> void:
+	var marca: Sprite2D = $FeedbackSprite
+	marca.visible = selecionada or certa
+	marca.frame = 1 if selecionada else 0
 
 
 func set_interativo(ativo: bool) -> void:

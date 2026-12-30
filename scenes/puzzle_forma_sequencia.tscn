@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3 uid="uid://dnxf6h7pcckjn"]
 
-[ext_resource type="Texture2D" uid="uid://g77r6ik2nv3c" path="res://assets/grid.png" id="1_gniq6"]
 [ext_resource type="PackedScene" uid="uid://be20dxts31kje" path="res://scenes/grid_slot.tscn" id="1_lddor"]
 [ext_resource type="Script" uid="uid://dawiwtpu7m3il" path="res://scripts/puzzle_forma_sequencia.gd" id="1_oh4rd"]
+[ext_resource type="Texture2D" path="res://arte/puzzles/formas_moldura.png" id="a0_formas_moldura"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oh4rd"]
 size = Vector2(551, 538)
@@ -12,7 +12,7 @@ position = Vector2(3, -10)
 script = ExtResource("1_oh4rd")
 
 [node name="GridSprite" type="Sprite2D" parent="."]
-texture = ExtResource("1_gniq6")
+texture = ExtResource("a0_formas_moldura")
 
 [node name="GridSlots" type="Node2D" parent="."]
 

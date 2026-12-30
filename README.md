@@ -41,6 +41,31 @@ O progresso é salvo ao entrar em cada fase, a cada puzzle resolvido, em
 Na primeira importação podem aparecer erros sobre o tema e a fonte, porque o tema é
 lido antes de a fonte ser importada. Eles somem ao reabrir o projeto.
 
+## Arte
+
+Toda a arte do jogo é pixel art gerada por código. Um pixel de arte vale 5 unidades
+do mundo.
+
+- `arte/`: PNGs e `mapa.json` que o jogo usa. É gerada; o que for retocado à mão é
+  sobrescrito na próxima geração (para manter o retoque, tire o arquivo de
+  `ferramentas/arte/gerar_tudo.py`).
+- `ferramentas/arte/`: geradores em Python (Pillow e numpy).
+- `arte_original/`: a arte anterior, guardada e fora do jogo.
+
+Para gerar de novo, na raiz do projeto:
+
+```bash
+python -B ferramentas/arte/gerar_tudo.py
+```
+
+O mapa não é pintado no editor do Godot. Para mudar uma parede, edite
+`ferramentas/arte/dados/fase1.json` (ou `fase2.json`), em pixels da imagem antiga de
+1536x1024, e rode o gerador: o desenho e a colisão saem do mesmo arquivo. Tochas,
+adereços e plantas ficam em `ferramentas/arte/fases.py`.
+
+Em Configurações, "Efeitos visuais: Reduzidos" desliga sombras de luz, tremulação,
+partículas e vinheta, para máquinas mais fracas.
+
 ## Testes
 
 Rode os testes numa **cópia** do projeto se a sua versão do Godot for mais nova que
@@ -63,6 +88,13 @@ godot --path . res://tests/capturas.tscn
 
 As imagens ficam em `tests/saida/`.
 
+O custo de quadro (1920x1080, sem vsync, efeitos completos e reduzidos) sai no
+terminal com:
+
+```bash
+godot --path . res://tests/desempenho.tscn
+```
+
 ## Exportar
 
 1. No editor, abra *Editor > Gerenciar modelos de exportação* e instale os modelos da
@@ -81,7 +113,7 @@ No Windows, em `%APPDATA%\Godot\app_userdata\labyrinth_trials\`:
 
 - `savegame_<apelido>.dat`: um por apelido;
 - `ranking_completo.dat`: os melhores tempos;
-- `config.cfg`: volume e tela cheia.
+- `config.cfg`: volume, tela cheia e efeitos visuais.
 
 Saves e rankings de versões antigas continuam sendo lidos.
 
