@@ -12,6 +12,8 @@ size = Vector2(22.7209, 21.014)
 script = ExtResource("1_75j11")
 
 [node name="Peca" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 0
 script = ExtResource("11_ab1hp")
 
 [node name="Sprite2D" type="Sprite2D" parent="Peca"]

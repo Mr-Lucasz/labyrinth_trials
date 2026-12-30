@@ -1,0 +1,73 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/pausa.gd" id="1_pausa"]
+[ext_resource type="PackedScene" path="res://scenes/configuracoes.tscn" id="2_config"]
+
+[node name="Pausa" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_pausa")
+
+[node name="Raiz" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Fundo" type="ColorRect" parent="Raiz"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Menu" type="CenterContainer" parent="Raiz"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Painel" type="PanelContainer" parent="Raiz/Menu"]
+layout_mode = 2
+
+[node name="Caixa" type="VBoxContainer" parent="Raiz/Menu/Painel"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="Raiz/Menu/Painel/Caixa"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Pausado"
+horizontal_alignment = 1
+
+[node name="Continuar" type="Button" parent="Raiz/Menu/Painel/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continuar"
+
+[node name="AbrirConfiguracoes" type="Button" parent="Raiz/Menu/Painel/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Configurações"
+
+[node name="Checkpoint" type="Button" parent="Raiz/Menu/Painel/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Voltar ao último checkpoint"
+
+[node name="SalvarSair" type="Button" parent="Raiz/Menu/Painel/Caixa"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Salvar e sair"
+
+[node name="Configuracoes" parent="Raiz" instance=ExtResource("2_config")]
+unique_name_in_owner = true
+layout_mode = 1

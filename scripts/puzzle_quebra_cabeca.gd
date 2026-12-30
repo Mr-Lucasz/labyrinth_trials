@@ -1,107 +1,97 @@
-# puzzle_quebra_cabeca.gd (Versão Simplificada SEM BORDAS)
 extends Node2D
+## Nove peças fora de lugar: clicar em duas troca uma pela outra.
 
 signal puzzle_concluido
 
-var puzzle_resolvido_flag = false
+const COR_NORMAL := Color(0.86, 0.8, 0.62)
+const COR_SELECIONADA := Color(1.0, 0.85, 0.15)
+const COR_CERTA := Color(0.55, 0.85, 0.45)
 
-# --- Referências de Nós ---
-@onready var slots_container = $SlotsContainer
-@onready var som_sucesso = $AudioStreamPlayer
+var resolvido := false
+## Índice da peça marcada, ou -1.
+var selecionada := -1
+## Peças na ordem linha * 3 + coluna.
+var pecas: Array[Node] = []
 
-func _ready():
-	# Conecta o sinal 'peca_alterada' de cada slot à função de verificação.
-	for slot in slots_container.get_children():
-		if slot.has_signal("peca_alterada"):
-			slot.peca_alterada.connect(verificar_solucao)
-		
-		# Define o id correto para cada slot pelo seu nome (ex: Slot_0_0, Slot_1_2)
-		var slot_name_parts = slot.name.split("_")
-		if slot_name_parts.size() == 3: # Garante que o nome do slot está correto
-			var row = int(slot_name_parts[1])
-			var col = int(slot_name_parts[2])
-			slot.id_peca_correta = row * 3 + col
-			print("DEBUG: Slot ", slot.name, " configurado com id_peca_correta = ", slot.id_peca_correta)
-		else:
-			print("ERRO: O slot '", slot.name, "' não está no formato 'Slot_linha_coluna'!")
-	
-	# Embaralha as peças para evitar que comecem na posição correta
-	embaralhar_pecas()
-
-# Função para embaralhar as peças no início
-func embaralhar_pecas():
-	print("Embaralhando peças...")
-	for slot in slots_container.get_children():
-		if slot.peca:
-			# Define uma posição aleatória diferente da correta
-			var posicao_aleatoria = randi() % 9
-			while posicao_aleatoria == slot.id_peca_correta:
-				posicao_aleatoria = randi() % 9
-			slot.peca.id_peca_atual = posicao_aleatoria
-			slot.peca._update_sprite()
-			print("Peça em ", slot.name, " iniciada com id_peca_atual = ", slot.peca.id_peca_atual)
+var _ativo := false
 
 
-# Função chamada toda vez que uma peça é alterada.
-func verificar_solucao():
-	if puzzle_resolvido_flag:
-		print("DEBUG: Verificação pulada - puzzle já foi resolvido")
+func _ready() -> void:
+	pecas.resize(9)
+	for slot in $SlotsContainer.get_children():
+		var partes := String(slot.name).split("_")
+		var indice := int(partes[1]) * 3 + int(partes[2])
+		pecas[indice] = slot.peca
+		slot.peca.clicada.connect(selecionar.bind(indice))
+	_embaralhar()
+	_colorir()
+
+
+func selecionar(indice: int) -> void:
+	if resolvido or not _ativo:
 		return
-
-	print("DEBUG: Iniciando verificação de solução...")
-	var pecas_corretas = 0
-	var total_slots = slots_container.get_children().size()
-
-	for slot in slots_container.get_children():
-		print("DEBUG: Slot:", slot.name, "id_peca_atual:", slot.id_peca_atual, "id_peca_correta:", slot.id_peca_correta)
-		if slot.id_peca_atual == slot.id_peca_correta:
-			pecas_corretas += 1
-
-	print("DEBUG: Pecas corretas:", pecas_corretas, "/", total_slots)
-
-	if pecas_corretas == total_slots:
-		print("DEBUG: Puzzle resolvido! Chamando resolver_puzzle...")
-		call_deferred("resolver_puzzle")
+	if selecionada < 0:
+		selecionada = indice
+		Som.tocar("clique")
+	elif selecionada == indice:
+		selecionada = -1
+		Som.tocar("clique")
 	else:
-		print("DEBUG: Puzzle ainda não resolvido")
+		var troca: int = pecas[indice].id_peca_atual
+		pecas[indice].id_peca_atual = pecas[selecionada].id_peca_atual
+		pecas[selecionada].id_peca_atual = troca
+		selecionada = -1
+		Som.tocar("girar")
+	if _esta_certo():
+		resolvido = true
+		_desligar()
+		puzzle_concluido.emit()
+	_colorir()
 
-# Ativa ou desativa a interatividade do puzzle todo.
-func set_interacao(ativa: bool):
-	if puzzle_resolvido_flag:
+
+func set_interacao(ativo: bool) -> void:
+	if resolvido:
 		return
+	_ativo = ativo
+	for peca in pecas:
+		peca.set_interativo(ativo)
+	if not ativo:
+		selecionada = -1
+	_colorir()
 
-	for slot in slots_container.get_children():
-		slot.set_interativo(ativa)
-	
-	# Se estiver ativando a interação, atualiza ddddddddddddddddddddddsdapenas feedbacks das peças
-	if ativa:
-		for slot in slots_container.get_children():
-			if slot.has_method("_update_feedback"):
-				slot._update_feedback()
-	else:
-		# Se estiver desativando, volta todas as peças ao normal
-		for slot in slots_container.get_children():
-			if slot.peca:
-				slot.peca.sprite.modulate = Color(1, 1, 1, 1)
 
-# Função chamada quando o puzzle é resolvido.
-func resolver_puzzle():
-	if puzzle_resolvido_flag:
-		print("DEBUG: resolver_puzzle chamado, mas puzzle já estava resolvido")
-		return
-		
-	print("DEBUG: RESOLVENDO PUZZLE DA JANELA!")
-	print("!!! PARABÉNS! PUZZLE DA JANELA RESOLVIDO! !!!")
-	puzzle_resolvido_flag = true
+func restaurar_resolvido() -> void:
+	resolvido = true
+	for i in pecas.size():
+		pecas[i].id_peca_atual = i
+	_desligar()
+	_colorir()
 
-	# Desativa a interação de todas as peças
-	for slot in slots_container.get_children():
-		slot.set_interativo(false)
 
-	# Toca o som de sucesso
-	if som_sucesso:
-		som_sucesso.play()
-	
-	# Emite o sinal de puzzle concluído
-	emit_signal("puzzle_concluido")
-	print("DEBUG: Sinal puzzle_concluido emitido")
+func _desligar() -> void:
+	_ativo = false
+	selecionada = -1
+	for peca in pecas:
+		peca.set_interativo(false)
+
+
+func _embaralhar() -> void:
+	var ordem := range(9)
+	while range(9).any(func(i: int) -> bool: return ordem[i] == i):
+		ordem.shuffle()
+	for i in 9:
+		pecas[i].id_peca_atual = ordem[i]
+
+
+func _esta_certo() -> bool:
+	return range(9).all(func(i: int) -> bool: return pecas[i].id_peca_atual == i)
+
+
+func _colorir() -> void:
+	for i in pecas.size():
+		var cor := COR_NORMAL
+		if i == selecionada:
+			cor = COR_SELECIONADA
+		elif (_ativo or resolvido) and pecas[i].id_peca_atual == i:
+			cor = COR_CERTA
+		pecas[i].cor_fundo = cor

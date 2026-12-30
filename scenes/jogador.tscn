@@ -27,7 +27,7 @@ region = Rect2(341, 512, 341, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_32758"]
 atlas = ExtResource("1_uahlj")
-region = Rect2(0, 512, 341, 512)
+region = Rect2(1, 512, 340, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lj65x"]
 atlas = ExtResource("2_g1ob3")
@@ -35,7 +35,7 @@ region = Rect2(341, 512, 341, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a7p4t"]
 atlas = ExtResource("2_g1ob3")
-region = Rect2(0, 512, 341, 512)
+region = Rect2(1, 512, 340, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8gwte"]
 atlas = ExtResource("2_g1ob3")
@@ -55,11 +55,11 @@ region = Rect2(682, 0, 341, 512)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jl1eh"]
 atlas = ExtResource("1_uahlj")
-region = Rect2(341, 0, 341, 512)
+region = Rect2(341, 1, 341, 511)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_uahlj"]
 atlas = ExtResource("1_uahlj")
-region = Rect2(682, 0, 341, 512)
+region = Rect2(682, 1, 341, 511)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1lopk"]
 animations = [{
@@ -137,25 +137,33 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g1ob3"]
-size = Vector2(125, 227)
+size = Vector2(84, 44)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_qcln2"]
-radius = 125.004
+radius = 130.0
 
-[node name="Jogador" type="CharacterBody2D"]
+[node name="Jogador" type="CharacterBody2D" groups=["player"]]
+z_index = 100
+motion_mode = 1
 collision_mask = 2
 script = ExtResource("1_g1ob3")
-speed = 450.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 scale = Vector2(0.540311, 0.533484)
 sprite_frames = SubResource("SpriteFrames_1lopk")
-animation = &"andando_up"
+animation = &"parado_frente"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 96)
 shape = SubResource("RectangleShape2D_g1ob3")
 
 [node name="PickupDetector" type="Area2D" parent="."]
+position = Vector2(0, 60)
+collision_layer = 0
+collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PickupDetector"]
 shape = SubResource("CircleShape2D_qcln2")
+
+[node name="Mao" type="Marker2D" parent="."]
+position = Vector2(0, -175)

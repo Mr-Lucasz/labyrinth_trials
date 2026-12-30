@@ -1,362 +1,272 @@
-# jogador.gd
+class_name Jogador
 extends CharacterBody2D
+## O jogador anda, carrega e interage. Regras de puzzle ficam nas fases.
 
-@export var speed: float = 300.0 # Player movement speed.
+signal item_encaixado(item: Pickable, slot: Slot)
+signal alvo_mudou(dica: String)
+signal aviso(texto: String)
 
-const HOLD_OFFSET: Vector2 = Vector2(-100, 104)
+const VEL_ANDAR := 420.0
+const VEL_CORRER := 640.0
+const ACELERACAO := 3200.0
+const ATRITO := 4200.0
+const FATOR_CARREGANDO := 0.85
+const PES := Vector2(0, 96)
+const ALCANCE_SLOT := 190.0
+const DISTANCIA_SOLTAR := 80.0
+const RAIO_ITEM := 40.0
+const MASCARA_MUNDO := 2
+const MASCARA_ITENS := 4
+const PASSO_ANDANDO := 0.32
+const PASSO_CORRENDO := 0.22
 
-var player_name: String = ""
-# ——— Flags dos puzzles ———
-var shape_completed: bool = false
-var number_completed: bool = false
-var arrow_completed: bool = false
-var all_completed_printed: bool = false # Prevents multiple "congrats" messages.
+## Sem movimento nem interação.
+var travado := false
+var carregado: Pickable = null
+## Objeto interativo atual.
+var alvo: Node2D = null
+var olhando := Vector2.DOWN
 
-# --- Checkpoint ---
-var checkpoint_reached: bool = false
+var _dica := ""
+var _tempo_passo := 0.0
 
-# --- Cronômetro para Ranking ---
-var start_time: float = 0.0
+@onready var _anim: AnimatedSprite2D = $AnimatedSprite2D
+@onready var _detector: Area2D = $PickupDetector
+@onready var _mao: Marker2D = $Mao
 
-
-# ——— Puzzle numérico ———
-
-var number_sequence := ["Numero2", "Numero3", "Numero1"]
-var next_number_index := 0
-var _last_number_index := -1
-
-# ——— Proximidade e transportes ———
-var nearby_item:  Node2D = null
-var carried:      Node2D = null
-var nearby_arrow: Node2D = null
-
-# ——— Labels de mensagem ———
-var message_label:       Label
-var message_label_forma: Label
-var message_label_seta:  Label
-var message_label_finish:  Label
-
-# ——— Orientações alvo das setas (em graus) ———
-var arrow_targets := {
-	"Seta1": 270,  # esquerda
-	"Seta2":   0,  # cima
-	"Seta3":  90   # direita
-}
 
 func _ready() -> void:
-	# --- Setup Inicial ---
-	# Se for novo jogo, inicia o cronômetro do ranking
-	if not Global.checkpoint_alcancado:
-		start_time = Time.get_unix_time_from_system()
-	_initialize_from_global_state()
-	$PickupDetector.body_entered.connect(_on_body_entered)
-	$PickupDetector.body_exited.connect(_on_body_exited)
+	queue_redraw()
 
-	# Garante que o sprite do jogador está visível e acima dos outros
-	if $AnimatedSprite2D:
-		$AnimatedSprite2D.visible = true
-		$AnimatedSprite2D.z_index = 100
-		$AnimatedSprite2D.modulate.a = 1.0
-	self.z_index = 100
-	self.visible = true
 
-	message_label       = get_tree().current_scene.get_node_or_null("CanvasLayer/MessageLabel") as Label
-	message_label_forma = get_tree().current_scene.get_node_or_null("CanvasLayerForma/MessageLabel") as Label
-	message_label_seta  = get_tree().current_scene.get_node_or_null("CanvasLayerSetas/MessageLabel") as Label
-	message_label_finish = get_tree().current_scene.get_node_or_null("CanvasLayerFinish/MessageLabel") as Label
+func _draw() -> void:
+	# Sombra sob os pés (desenhada atrás do corpo).
+	draw_set_transform(Vector2(0, 112), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, 56.0, Color(0, 0, 0, 0.25))
 
-	if message_label:
-		message_label.visible = false
-	if message_label_forma:
-		message_label_forma.visible = false
-	if message_label_seta:
-		message_label_seta.visible = false
-	if message_label_finish:
-		message_label_finish.visible = false
 
 func _physics_process(delta: float) -> void:
-	_handle_movement(delta)
+	if travado:
+		velocity = Vector2.ZERO
+		_animar()
+		_definir_alvo(null, "")
+		_levar_item()
+		return
 
-	# Debug: mostra qual número está esperando (apenas quando muda)
-	if not number_completed:
-		if _last_number_index != next_number_index:
-			print("[PuzzleNum] Esperado: ", number_sequence[next_number_index], " (índice: ", next_number_index, ")")
-			_last_number_index = next_number_index
-
-	# Botão para voltar ao menu principal (tecla ESC)
-	if Input.is_action_just_pressed("ui_cancel"):
-		return_to_main_menu()
-
-	# --- ATALHO DE DEBUG PARA TESTAR RANKING ---
-	# Pressione '9' para completar a fase instantaneamente
-	if OS.is_debug_build() and Input.is_action_just_pressed("debug_complete"):
-		_force_complete_and_rank()
-
-
-	if Input.is_action_just_pressed("ui_select"):
-		if carried:
-			_drop_item()
-		elif nearby_item:
-			_pick_item(nearby_item)
-		# só roda setas se não tiver nenhum pickable por perto
-		elif nearby_arrow and not arrow_completed and nearby_item == null:
-			_rotate_arrow(nearby_arrow)
-
-
-func _initialize_from_global_state():
-	# Carrega o estado do jogo a partir do singleton Global.
-	# Isso centraliza a lógica de save/load e simplifica o jogador.
-	var data = Global.get_player_state_for_level()
-
-	shape_completed = data.get("shape_completed", false)
-	number_completed = data.get("number_completed", false)
-	arrow_completed = data.get("arrow_completed", false)
-	next_number_index = data.get("next_number_index", 0)
-	checkpoint_reached = data.get("checkpoint_reached", false)
-	all_completed_printed = data.get("all_completed_printed", false)
-	start_time = data.get("start_time", Time.get_unix_time_from_system())
-
-	var start_pos = data.get("position", null)
-	if start_pos:
-		position = Vector2(start_pos["x"], start_pos["y"])
-
-	print("Jogador inicializado para '%s' com %d puzzles completos." % [Global.player_nickname, data.get("puzzles_completados", 0)])
-	_update_puzzle_visuals()
-
-# Atualiza o estado visual dos puzzles baseado nos valores carregados
-func _update_puzzle_visuals() -> void:
-	# Atualizar o estado visual do puzzle de formas se estiver completo
-	if shape_completed and message_label_forma:
-		message_label_forma.text = "Puzzle de formas concluído!"
-		message_label_forma.visible = true
-	
-	# Atualizar o estado visual do puzzle de números se estiver completo
-	if number_completed and message_label:
-		message_label.text = "Puzzle de números concluído!"
-		message_label.visible = true
-	
-	# Atualizar o estado visual do puzzle de setas se estiver completo
-	if arrow_completed and message_label_seta:
-		message_label_seta.text = "Puzzle de setas concluído!"
-		message_label_seta.visible = true
-		
-	# Verificar se todos os puzzles estão concluídos
-	if shape_completed and number_completed and arrow_completed and message_label_finish:
-		message_label_finish.text = "Parabéns! 🎉 Você concluiu os puzzles\ndessa fase, vá para os próximos\ndesafios por aqui"
-		message_label_finish.visible = true
-		
-	# Atualizar os itens físicos nos puzzles, isso precisa ser implementado
-	# conforme o design específico da sua cena
-
-func _get_current_state() -> Dictionary:
-	# Coleta todos os dados relevantes do jogador em um dicionário para salvar.
-	return {
-		"shape_completed": shape_completed,
-		"number_completed": number_completed,
-		"arrow_completed": arrow_completed,
-		"next_number_index": next_number_index,
-		"checkpoint_reached": checkpoint_reached,
-		"all_completed_printed": all_completed_printed,
-		"position": { "x": position.x, "y": position.y },
-		"start_time": start_time
-	}
-
-func _handle_movement(_delta: float) -> void:
-	var iv = Vector2(
-		Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left"),
-		Input.get_action_strength("ui_down")  - Input.get_action_strength("ui_up")
-	).normalized()
-	velocity = iv * speed
+	var direcao := Input.get_vector("mover_esquerda", "mover_direita", "mover_cima", "mover_baixo")
+	var correndo := Input.is_action_pressed("correr")
+	var velocidade := VEL_CORRER if correndo else VEL_ANDAR
+	if carregado != null:
+		velocidade *= FATOR_CARREGANDO
+	var taxa := ACELERACAO if direcao != Vector2.ZERO else ATRITO
+	velocity = velocity.move_toward(direcao * velocidade, taxa * delta)
 	move_and_slide()
-	_update_animation(iv)
 
-func _update_animation(iv: Vector2) -> void:
-	if iv == Vector2.ZERO:
-		$AnimatedSprite2D.play("parado_frente")
-	elif abs(iv.x) > abs(iv.y):
-		var anim = "andando_ladoR" if iv.x > 0 else "andando_ladoL"
-		$AnimatedSprite2D.play(anim)
-	elif iv.y < 0:
-		$AnimatedSprite2D.play("andando_up")
-	else:
-		$AnimatedSprite2D.play("andando_down")
-
-func _on_body_entered(body: Node) -> void:
-	if body.is_in_group("pickable") and carried == null:
-		nearby_item = body
-	if body.is_in_group("arrow") and not arrow_completed:
-		nearby_arrow = body
-
-func _on_body_exited(body: Node) -> void:
-	if body == nearby_item:
-		nearby_item = null
-	if body == nearby_arrow:
-		nearby_arrow = null
-
-func _pick_item(item: Node2D) -> void:
-	# ——— Impede pegar formas já concluídas ———
-	if shape_completed and item.item_type in ["Triangulo", "Circulo", "Quadrado"]:
-		return
-	# ——— Impede pegar números já concluídos ———
-	if number_completed and item.item_type in ["Numero1", "Numero2", "Numero3"]:
-		return
-	# ——— Impede interagir com setas já concluídas ———
-	if arrow_completed and item.is_in_group("arrow"):
-		return
-
-	if carried != null:
-		_drop_item()
-		
-	carried = item
-	item.get_parent().remove_child(item)
-	add_child(item)
-	item.position = HOLD_OFFSET
-	if item.has_node("CollisionShape2D"):
-		item.get_node("CollisionShape2D").disabled = true
-
-func _drop_item() -> void:
-	# 1) calcula posição de drop e faz reparent seguro
-	var drop_pos = to_global(carried.position)
-	remove_child(carried)
-	get_tree().current_scene.add_child(carried)
-	carried.global_position = drop_pos
-	if carried.has_node("CollisionShape2D"):
-		carried.get_node("CollisionShape2D").disabled = false
-
-	# 2) tenta o puzzle de FORMAS (só se ainda não concluído e se o item for uma forma)
-	if not shape_completed and carried.item_type in ["Triangulo", "Circulo", "Quadrado"]:
-		for zone in get_tree().get_nodes_in_group("drop_zone"):
-			if zone.global_position.distance_to(drop_pos) < 32:
-				# encontrou uma zona de forma próxima
-				if zone.accepts(carried):
-					zone.snap_item(carried)
-					if _check_shape_complete():
-						_on_shape_completed()
-				# pare de tentar qualquer outro puzzle
-				nearby_item = null
-				carried = null
-				return
-
-	# 3) tenta o puzzle de NÚMEROS (só se não concluído e se for um número)
-	if not number_completed and carried.item_type.begins_with("Numero"):
-		for zone in get_tree().get_nodes_in_group("drop_zone_number"):
-			if zone.global_position.distance_to(drop_pos) < 32:
-				var expected = number_sequence[next_number_index]
-				if carried.item_type == expected and zone.accepts(carried):
-					zone.snap_item(carried)
-					next_number_index += 1
-					if _check_number_complete():
-						_on_number_completed()
-				# pare aqui também
-				nearby_item = null
-				carried = null
-				return
-
-	# 4) se chegou aqui, não entrou em nenhum slot: solta “no chão” onde largou
-	nearby_item = null
-	carried = null
-
-
-func _rotate_arrow(arrow: Node2D) -> void:
-	arrow.rotation_degrees = wrapf(arrow.rotation_degrees + 90.0, 0.0, 360.0)
-	if arrow.has_node("Sprite2D"):
-		var sp = arrow.get_node("Sprite2D") as Sprite2D
-		var target = arrow_targets.get(arrow.name, -1)
-		sp.modulate = Color(0,1,0) if int(arrow.rotation_degrees) == target else Color(1,1,1)
-
-	if _check_arrows_complete():
-		arrow_completed = true
-		message_label_seta.text    = "Puzzle de setas concluído!"
-		message_label_seta.visible = true
-		# Chama o Level1Manager para registrar a conclusão do puzzle das setas
-		var level_manager = get_tree().current_scene
-		if level_manager and level_manager.has_method("trigger_puzzle_completion"):
-			print("[LOG] Chamando trigger_puzzle_completion(2) no Level1Manager pelo puzzle das setas!")
-			level_manager.trigger_puzzle_completion(2)
+	if direcao != Vector2.ZERO:
+		if absf(direcao.x) > absf(direcao.y):
+			olhando = Vector2.RIGHT if direcao.x > 0.0 else Vector2.LEFT
 		else:
-			print("[ERRO] Level1Manager não encontrado ou não possui trigger_puzzle_completion!")
-		_check_all_puzzles()
+			olhando = Vector2.DOWN if direcao.y > 0.0 else Vector2.UP
+	_animar()
+	_soar_passos(delta, correndo)
+	_levar_item()
+	_atualizar_alvo()
+	if Input.is_action_just_pressed("interagir"):
+		_interagir()
 
-	# ➡️ protege contra rotações acidentais posteriores
-	nearby_arrow = null
 
-func _check_arrows_complete() -> bool:
-	for arrow_name in arrow_targets.keys():
-		var a = get_tree().current_scene.get_node("ArrowSlots/" + arrow_name) as Node2D
-		if int(a.rotation_degrees) != arrow_targets[arrow_name]:
-			return false
-	return true
+## Tira o destaque e a dica do alvo atual.
+func limpar_alvo() -> void:
+	_definir_alvo(null, "")
 
-func _check_shape_complete() -> bool:
-	for zone in get_tree().get_nodes_in_group("drop_zone"):
-		if not zone.filled:
-			return false
-	return true
 
-func _on_shape_completed() -> void:
-	shape_completed = true
-	message_label_forma.text    = "Puzzle de formas concluído!"
-	message_label_forma.visible = true
-	# Notifica o Level1Manager
-	var level_manager = get_tree().current_scene
-	if level_manager and level_manager.has_method("trigger_puzzle_completion"):
-		print("[LOG] Chamando trigger_puzzle_completion(1) no Level1Manager pelo puzzle de formas!")
-		level_manager.trigger_puzzle_completion(1)
-	else:
-		print("[ERRO] Level1Manager não encontrado ou não possui trigger_puzzle_completion!")
-	_check_all_puzzles()
+func pos_pes() -> Vector2:
+	return global_position + PES
 
-func _check_number_complete() -> bool:
-	return next_number_index >= number_sequence.size()
 
-func _on_number_completed() -> void:
-	number_completed = true
-	message_label.text    = "Puzzle de números concluído!"
-	message_label.visible = true
-	# Notifica o Level1Manager
-	var level_manager = get_tree().current_scene
-	if level_manager and level_manager.has_method("trigger_puzzle_completion"):
-		print("[LOG] Chamando trigger_puzzle_completion(3) no Level1Manager pelo puzzle de números!")
-		level_manager.trigger_puzzle_completion(3)
-	else:
-		print("[ERRO] Level1Manager não encontrado ou não possui trigger_puzzle_completion!")
-	_check_all_puzzles()
-
-func _check_all_puzzles(return_to_menu := false) -> void:
-	var completed_count = int(shape_completed) + int(number_completed) + int(arrow_completed)
-	if completed_count == 2 and not checkpoint_reached:
-		_on_checkpoint_reached()
-	if shape_completed and number_completed and arrow_completed and not all_completed_printed:
-		message_label_finish.text = "Parabéns! 🎉 Você concluiu os puzzles\ndessa fase, vá para os próximos\ndesafios por aqui"
-		message_label_finish.visible = true
-		# Salva a pontuação no ranking
-		var final_time = Time.get_unix_time_from_system() - start_time
-		Global.add_score(Global.player_nickname, final_time)
-		all_completed_printed = true
-		if return_to_menu:
-			await get_tree().process_frame
-			return_to_main_menu()
-
-func _on_checkpoint_reached() -> void:
-	checkpoint_reached = true
-	if message_label:
-		message_label.text = "Checkpoint alcançado! Progresso salvo."
-		message_label.visible = true
-	# Delega o salvamento para o Global, enviando o estado atual do jogador.
-	Global.save_game_at_checkpoint(_get_current_state())
-	print("Checkpoint salvo para %s" % Global.player_nickname)
-
-func return_to_main_menu() -> void:
-	print("Voltando ao menu principal...")
-	get_tree().call_deferred("change_scene_to_file", "res://scenes/main_menu.tscn")
-
-func _force_complete_and_rank() -> void:
-	# Evita registrar o score múltiplas vezes
-	if all_completed_printed:
+func pegar(item: Pickable) -> void:
+	if carregado != null:
 		return
+	item.ser_pego()
+	carregado = item
+	_levar_item()
+	Som.tocar("pegar")
 
-	print("DEBUG: Forçando conclusão da fase para teste de ranking.")
-	shape_completed = true
-	number_completed = true
-	arrow_completed = true
-	_check_all_puzzles(true) # Chama a função que calcula o tempo, salva o score e volta ao menu
+
+func soltar() -> void:
+	if carregado == null:
+		return
+	var item := carregado
+	var slot := _slot_para(item)
+	if slot != null:
+		carregado = null
+		item.deixar_no_chao(slot.global_position)
+		slot.encaixar(item)
+		Som.tocar("encaixe")
+		item_encaixado.emit(item, slot)
+		return
+	if item.eh_forma() and _ha_slot_de_forma_vazio():
+		aviso.emit("Essa forma não encaixa aqui.")
+	_largar()
+	Som.tocar("soltar")
+
+
+## Usado antes de salvar e sair.
+func largar_sem_encaixe() -> void:
+	if carregado != null:
+		_largar()
+
+
+func _interagir() -> void:
+	if carregado != null:
+		soltar()
+	elif alvo != null and is_instance_valid(alvo):
+		alvo.interagir(self)
+
+
+func _largar() -> void:
+	var item := carregado
+	carregado = null
+	item.deixar_no_chao(_posicao_de_soltar())
+
+
+func _levar_item() -> void:
+	if carregado != null:
+		carregado.global_position = _mao.global_position
+
+
+func _atualizar_alvo() -> void:
+	if carregado != null:
+		var slot := _slot_para(carregado)
+		_definir_alvo(slot, "[E] Encaixar" if slot != null else "[E] Soltar")
+		return
+	var pes := pos_pes()
+	var melhor: Node2D = null
+	var menor := INF
+	var candidatos: Array = []
+	candidatos.append_array(_detector.get_overlapping_bodies())
+	candidatos.append_array(_detector.get_overlapping_areas())
+	for objeto: Node2D in candidatos:
+		if not objeto.has_method("pode_interagir") or not objeto.pode_interagir(self):
+			continue
+		var ponto := objeto.global_position
+		if objeto.has_method("ponto_interacao"):
+			ponto = objeto.ponto_interacao(pes)
+		if objeto is PhysicsBody2D and _parede_entre(pes, ponto):
+			continue
+		var distancia := pes.distance_squared_to(ponto)
+		if distancia < menor:
+			menor = distancia
+			melhor = objeto
+	_definir_alvo(melhor, melhor.texto_dica() if melhor != null else "")
+
+
+func _definir_alvo(novo: Node2D, dica: String) -> void:
+	if alvo != null and not is_instance_valid(alvo):
+		alvo = null
+	if novo != alvo:
+		if alvo != null:
+			alvo.set_destaque(false)
+		alvo = novo
+		if alvo != null:
+			alvo.set_destaque(true)
+	if dica != _dica:
+		_dica = dica
+		alvo_mudou.emit(dica)
+
+
+func _slot_para(item: Pickable) -> Slot:
+	var melhor: Slot = null
+	var menor := ALCANCE_SLOT
+	for slot: Slot in get_tree().get_nodes_in_group("slot"):
+		var distancia := pos_pes().distance_to(slot.global_position)
+		if distancia <= menor and slot.aceita(item):
+			menor = distancia
+			melhor = slot
+	return melhor
+
+
+func _ha_slot_de_forma_vazio() -> bool:
+	for slot: Slot in get_tree().get_nodes_in_group("slot"):
+		if slot.aceita_qualquer_numero or slot.ocupante != null:
+			continue
+		if pos_pes().distance_to(slot.global_position) <= ALCANCE_SLOT:
+			return true
+	return false
+
+
+## À frente, depois aos lados e nas diagonais; por último, nos próprios pés.
+func _posicao_de_soltar() -> Vector2:
+	var pes := pos_pes()
+	var direcoes: Array[Vector2] = [olhando]
+	for direcao: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]:
+		if direcao != olhando:
+			direcoes.append(direcao)
+	for direcao: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		direcoes.append(direcao.normalized())
+	var candidatos: Array[Vector2] = []
+	for direcao in direcoes:
+		candidatos.append(pes + direcao * DISTANCIA_SOLTAR)
+	candidatos.append(pes)
+	# Primeiro tenta não ficar em cima de outro item.
+	for evitar_itens: bool in [true, false]:
+		for ponto in candidatos:
+			if _parede_entre(pes, ponto) or _circulo_ocupado(ponto, MASCARA_MUNDO):
+				continue
+			if evitar_itens and _circulo_ocupado(ponto, MASCARA_ITENS):
+				continue
+			return ponto
+	return pes
+
+
+func _parede_entre(de: Vector2, ate: Vector2) -> bool:
+	if de.is_equal_approx(ate):
+		return false
+	var raio := PhysicsRayQueryParameters2D.create(de, ate, MASCARA_MUNDO)
+	return not get_world_2d().direct_space_state.intersect_ray(raio).is_empty()
+
+
+func _circulo_ocupado(ponto: Vector2, mascara: int) -> bool:
+	var forma := CircleShape2D.new()
+	forma.radius = RAIO_ITEM
+	var consulta := PhysicsShapeQueryParameters2D.new()
+	consulta.shape = forma
+	consulta.transform = Transform2D(0.0, ponto)
+	consulta.collision_mask = mascara
+	return not get_world_2d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
+func _animar() -> void:
+	var rapidez := velocity.length()
+	if rapidez > 10.0:
+		var animacao := &"andando_down"
+		if olhando == Vector2.UP:
+			animacao = &"andando_up"
+		elif olhando == Vector2.LEFT:
+			animacao = &"andando_ladoL"
+		elif olhando == Vector2.RIGHT:
+			animacao = &"andando_ladoR"
+		_anim.speed_scale = maxf(rapidez / VEL_ANDAR, 0.6)
+		_anim.play(animacao)
+		return
+	_anim.speed_scale = 1.0
+	if olhando == Vector2.DOWN:
+		_anim.play(&"parado_frente")
+	elif olhando == Vector2.UP:
+		_anim.play(&"parado_costa")
+	else:
+		var esquerda := olhando == Vector2.LEFT
+		_anim.animation = &"andando_ladoL" if esquerda else &"andando_ladoR"
+		_anim.pause()
+		_anim.frame = 1 if esquerda else 0
+
+
+func _soar_passos(delta: float, correndo: bool) -> void:
+	if get_real_velocity().length() < 60.0:
+		_tempo_passo = 0.0
+		return
+	_tempo_passo += delta
+	var intervalo := PASSO_CORRENDO if correndo else PASSO_ANDANDO
+	if _tempo_passo >= intervalo:
+		_tempo_passo = 0.0
+		Som.tocar("passo")

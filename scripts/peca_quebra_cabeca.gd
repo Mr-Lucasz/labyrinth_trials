@@ -1,43 +1,38 @@
 extends Area2D
+## Uma peça do quebra-cabeça. Quem decide as trocas é o puzzle.
 
-signal peca_alterada
+signal clicada
 
-@export var id_peca_atual: int = 0
+@export var id_peca_atual: int = 0:
+	set(valor):
+		id_peca_atual = valor
+		if sprite:
+			sprite.frame = valor
 @export var id_peca_correta: int = 0
-@onready var sprite = $Sprite2D
 
-func _ready():
-	input_pickable = true
-	_update_sprite()
-	# Debug temporário: verificar se id_peca_correta está definido corretamente
-	print("Peça inicializada - ID correto: ", id_peca_correta, " Posição: ", global_position)
+## Fundo opaco: várias peças da figura são quase só transparência.
+var cor_fundo := Color(0.86, 0.8, 0.62):
+	set(valor):
+		cor_fundo = valor
+		queue_redraw()
 
-func _input_event(viewport, event, shape_idx):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var total_frames = sprite.hframes * sprite.vframes
-		id_peca_atual = (id_peca_atual + 1) % total_frames
-		_update_sprite()
-		_update_feedback()
-		emit_signal("peca_alterada")
+@onready var sprite: Sprite2D = $Sprite2D
 
-func _update_sprite():
+
+func _ready() -> void:
+	input_pickable = false
 	sprite.frame = id_peca_atual
 
-func _update_feedback():
-	# Feedback simples: muda a cor da própria peça
-	if id_peca_atual == id_peca_correta:
-		sprite.modulate = Color(0, 1, 0, 1)  # Verde = correto
-		print("Feedback: Peça ", id_peca_atual, " CORRETA (verde)")
-	else:
-		sprite.modulate = Color(1, 1, 1, 1)  # Branco = normal
-		print("Feedback: Peça ", id_peca_atual, " incorreta (branco), deveria ser ", id_peca_correta)
 
-func set_interativo(ativo: bool):
+func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		clicada.emit()
+
+
+func _draw() -> void:
+	draw_set_transform_matrix(sprite.transform)
+	draw_rect(sprite.get_rect(), cor_fundo)
+
+
+func set_interativo(ativo: bool) -> void:
 	input_pickable = ativo
-	
-	# Quando desativar, volta ao normal
-	if not ativo:
-		sprite.modulate = Color(1, 1, 1, 1)
-	else:
-		# Quando ativar, atualiza o feedback baseado no estado atual
-		_update_feedback()

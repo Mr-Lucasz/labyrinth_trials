@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://pdl1ynbuhdvh"]
+[gd_scene load_steps=22 format=3 uid="uid://pdl1ynbuhdvh"]
 
 [ext_resource type="Texture2D" uid="uid://b60nhubagallx" path="res://maps/mapafase2.png" id="1_2d6lq"]
 [ext_resource type="Script" uid="uid://bysewi4vujk2s" path="res://scripts/level_2.gd" id="1_lkt8x"]
@@ -9,10 +9,26 @@
 [ext_resource type="Texture2D" uid="uid://c2j22ciqlyi5" path="res://assets/objetos_dicas.png" id="7_at62m"]
 [ext_resource type="Texture2D" uid="uid://bdtuuym8figm7" path="res://assets/ChatGPT Image 10 de jul. de 2025, 14_29_02.png" id="8_at62m"]
 [ext_resource type="PackedScene" uid="uid://o5b6e0q3bo8b" path="res://scenes/puzzle_conexao_cores.tscn" id="9_puzzle_cores"]
-[ext_resource type="AudioStream" uid="uid://cctorjg8t3ksr" path="res://sons/GarnaVutka - Moment of Inspiration (Full version).wav" id="16_av1gt"]
+[ext_resource type="Script" path="res://scripts/paredes.gd" id="20_novo"]
+[ext_resource type="Script" path="res://scripts/portal.gd" id="21_novo"]
+[ext_resource type="Script" path="res://scripts/camera_jogo.gd" id="22_novo"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="23_novo"]
+[ext_resource type="PackedScene" path="res://scenes/pausa.tscn" id="24_novo"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ci4st"]
-size = Vector2(255.509, 217.325)
+[sub_resource type="RectangleShape2D" id="forma_ActivationArea_0"]
+size = Vector2(360, 110)
+
+[sub_resource type="RectangleShape2D" id="forma_ActivationAreaQuebraCabeca_0"]
+size = Vector2(320, 90)
+
+[sub_resource type="RectangleShape2D" id="forma_ActivationAreaQuebraCabeca_1"]
+size = Vector2(90, 260)
+
+[sub_resource type="RectangleShape2D" id="forma_ActivationAreaCores_0"]
+size = Vector2(240, 110)
+
+[sub_resource type="RectangleShape2D" id="forma_portal"]
+size = Vector2(230, 126)
 
 [node name="Level2" type="Node2D" node_paths=PackedStringArray("puzzle_formas", "puzzle_cores", "puzzle_quebra_cabeca")]
 position = Vector2(-94, -166)
@@ -26,64 +42,63 @@ puzzle_quebra_cabeca = NodePath("PuzzleQuebraCabeca")
 position = Vector2(779, -525)
 texture = ExtResource("1_2d6lq")
 
-[node name="Paredes" type="StaticBody2D" parent="."]
+[node name="Paredes" type="StaticBody2D" parent="." node_paths=PackedStringArray("mapa")]
 collision_layer = 2
+collision_mask = 0
+script = ExtResource("20_novo")
+mapa = NodePath("../Background")
+retangulos = Array[Rect2]([Rect2(75, 52, 1390, 128), Rect2(75, 52, 28, 343), Rect2(75, 265, 145, 130), Rect2(443, 52, 35, 166), Rect2(330, 305, 28, 165), Rect2(220, 467, 138, 128), Rect2(443, 265, 354, 130), Rect2(767, 265, 30, 200), Rect2(547, 460, 250, 132), Rect2(547, 460, 30, 195), Rect2(443, 653, 134, 127), Rect2(443, 653, 30, 232), Rect2(192, 883, 281, 99), Rect2(192, 653, 28, 232), Rect2(18, 653, 202, 130), Rect2(20, 783, 172, 200), Rect2(935, 52, 33, 343), Rect2(1435, 52, 30, 343), Rect2(1125, 265, 340, 130), Rect2(1125, 265, 30, 200), Rect2(890, 462, 265, 130), Rect2(890, 462, 28, 195), Rect2(765, 653, 153, 95), Rect2(765, 653, 32, 232), Rect2(765, 883, 303, 99), Rect2(1040, 653, 28, 232), Rect2(1040, 653, 425, 130), Rect2(-40, -40, 1616, 42), Rect2(-40, 1016, 1616, 40), Rect2(-40, 0, 42, 1024), Rect2(1534, 0, 40, 1024)])
 
-[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Paredes"]
-polygon = PackedVector2Array(28, -385, 227, -385, 229, -159, 454, -154, 452, -387, 558, -385, 558, -580, 774, -580, 774, -753, 457, -753, 455, -773, 805, -773, 807, -553, 585, -555, 586, -369, 479, -366, 482, -134, 202, -134, 202, -363, 28, -366)
-
-[node name="CollisionPolygon2D2" type="CollisionPolygon2D" parent="Paredes"]
-polygon = PackedVector2Array(227, -567, 227, -520, 364, -520, 365, -734, 337, -732, 339, -569)
-
-[node name="CollisionPolygon2D3" type="CollisionPolygon2D" parent="Paredes"]
-polygon = PackedVector2Array(228, -772, 228, -719, 82, -721, 83, -982, 1468, -986, 1475, -756, 1162, -750, 1162, -557, 924, -554, 928, -373, 800, -357, 804, -159, 1048, -155, 1050, -385, 1468, -384, 1470, -332, 1350, -332, 1346, -368, 1211, -366, 1213, -320, 1079, -318, 1077, -136, 776, -134, 777, -385, 893, -387, 899, -576, 1132, -574, 1132, -774, 1445, -772, 1443, -969, 973, -962, 974.427, -762.541, 945.165, -762.541, 942, -962, 488, -968, 486, -890, 453, -886, 449, -964, 112, -964, 114, -777)
-
-[node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(767.959, -520.537)
-scale = Vector2(1.16993, 1.203)
-zoom = Vector2(0.35, 0.29)
-
-[node name="puzzle_forma_sequencia" parent="." groups=["player"] instance=ExtResource("3_ci4st")]
+[node name="puzzle_forma_sequencia" parent="." instance=ExtResource("3_ci4st")]
 position = Vector2(1292.35, -634.419)
 scale = Vector2(0.350705, 0.304969)
-
-[node name="ActivationArea" type="Area2D" parent="." node_paths=PackedStringArray("puzzle_node")]
-collision_layer = 0
-script = ExtResource("5_uih6o")
-puzzle_node = NodePath("../puzzle_forma_sequencia")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationArea"]
-position = Vector2(1290.68, -639.164)
-shape = SubResource("RectangleShape2D_ci4st")
 
 [node name="PuzzleQuebraCabeca" parent="." instance=ExtResource("6_wl4sj")]
 position = Vector2(1209.25, -198.345)
 scale = Vector2(0.320098, 0.316533)
 
-[node name="ActivationAreaQuebraCabeca" type="Area2D" parent="." node_paths=PackedStringArray("puzzle_node")]
-collision_layer = 0
-script = ExtResource("5_uih6o")
-puzzle_node = NodePath("../PuzzleQuebraCabeca")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationAreaQuebraCabeca"]
-position = Vector2(1209.25, -198.345)
-shape = SubResource("RectangleShape2D_ci4st")
-
 [node name="PuzzleConexaoCores" parent="." instance=ExtResource("9_puzzle_cores")]
 position = Vector2(341.952, -260.031)
 scale = Vector2(0.254644, 0.241091)
 
-[node name="ActivationAreaCores" type="Area2D" parent="." node_paths=PackedStringArray("puzzle_node")]
-collision_layer = 0
+[node name="ActivationArea" type="Area2D" parent="." node_paths=PackedStringArray("puzzle")]
+collision_layer = 4
+collision_mask = 0
 script = ExtResource("5_uih6o")
-puzzle_node = NodePath("../PuzzleConexaoCores")
+puzzle = NodePath("../puzzle_forma_sequencia")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationArea"]
+position = Vector2(1292, -517)
+shape = SubResource("forma_ActivationArea_0")
+
+[node name="ActivationAreaQuebraCabeca" type="Area2D" parent="." node_paths=PackedStringArray("puzzle")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_uih6o")
+puzzle = NodePath("../PuzzleQuebraCabeca")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationAreaQuebraCabeca"]
+position = Vector2(1209, -72)
+shape = SubResource("forma_ActivationAreaQuebraCabeca_0")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="ActivationAreaQuebraCabeca"]
+position = Vector2(1356, -187)
+shape = SubResource("forma_ActivationAreaQuebraCabeca_1")
+
+[node name="ActivationAreaCores" type="Area2D" parent="." node_paths=PackedStringArray("puzzle")]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("5_uih6o")
+puzzle = NodePath("../PuzzleConexaoCores")
+zoom_foco = 0.85
+deslocamento_foco = Vector2(0, -70)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ActivationAreaCores"]
-position = Vector2(341.952, -260.031)
-shape = SubResource("RectangleShape2D_ci4st")
+position = Vector2(342, -387)
+shape = SubResource("forma_ActivationAreaCores_0")
 
 [node name="Pista_Vaso" type="Sprite2D" parent="."]
-position = Vector2(52.5346, -953.289)
+position = Vector2(181, -597)
 scale = Vector2(0.251113, 0.260778)
 texture = ExtResource("7_at62m")
 region_enabled = true
@@ -103,31 +118,26 @@ texture = ExtResource("7_at62m")
 region_enabled = true
 region_rect = Rect2(1185.58, 125.5, 188, 258)
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="Portal" type="Area2D" parent="."]
+position = Vector2(1321, -837)
+scale = Vector2(0.477587, 0.474509)
+collision_layer = 0
+script = ExtResource("21_novo")
+raio_desenho = Vector2(90, 84)
+deslocamento_desenho = Vector2(0, -90)
 
-[node name="TimerLabel" type="Label" parent="UI"]
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 200.0
-offset_bottom = 60.0
-theme_override_font_sizes/font_size = 24
-text = "Tempo: 00:00"
-horizontal_alignment = 1
-
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("16_av1gt")
-volume_db = -43.187
-autoplay = true
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Portal"]
+shape = SubResource("forma_portal")
 
 [node name="Jogador" parent="." instance=ExtResource("2_vlf2x")]
-position = Vector2(635.668, -132.863)
-scale = Vector2(0.477628, 0.545177)
+position = Vector2(87.9, -442)
+scale = Vector2(0.477587, 0.474509)
 
-[connection signal="body_entered" from="ActivationArea" to="." method="_on_area_2d_body_entered"]
-[connection signal="body_entered" from="ActivationArea" to="ActivationArea" method="_on_body_entered"]
-[connection signal="body_exited" from="ActivationArea" to="." method="_on_area_2d_body_exited"]
-[connection signal="body_exited" from="ActivationArea" to="ActivationArea" method="_on_body_exited"]
-[connection signal="body_entered" from="ActivationAreaQuebraCabeca" to="ActivationAreaQuebraCabeca" method="_on_body_entered"]
-[connection signal="body_exited" from="ActivationAreaQuebraCabeca" to="ActivationAreaQuebraCabeca" method="_on_body_exited"]
-[connection signal="body_entered" from="ActivationAreaCores" to="ActivationAreaCores" method="_on_body_entered"]
-[connection signal="body_exited" from="ActivationAreaCores" to="ActivationAreaCores" method="_on_body_exited"]
+[node name="Camera2D" type="Camera2D" parent="." node_paths=PackedStringArray("alvo", "mapa")]
+script = ExtResource("22_novo")
+alvo = NodePath("../Jogador")
+mapa = NodePath("../Background")
+
+[node name="HUD" parent="." instance=ExtResource("23_novo")]
+
+[node name="Pausa" parent="." instance=ExtResource("24_novo")]

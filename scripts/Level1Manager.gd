@@ -1,263 +1,218 @@
-
 extends Node2D
+## Fase 1: formas, números e setas; depois o portal.
 
-var _fase1_completada := false
+const TITULO := "Fase 1 — A Masmorra"
+const PUZZLES: Array[String] = ["formas", "numeros", "setas"]
+const ICONES: Array[Texture2D] = [
+	preload("res://assets/quadrado.png"),
+	preload("res://assets/numero_um.png"),
+	preload("res://assets/setaRedonda.png"),
+]
+const DICAS := {
+	"formas": "Triângulo a sudoeste, círculo ao norte, quadrado a nordeste.",
+	"numeros": "Comece pelo número pintado mais ao sul e termine no mais ao norte.",
+	"setas": "Esquerda, cima, direita.",
+}
+const AVISO_ORDEM := "A ordem não está certa. Releia as pistas nas paredes."
+const AVISO_PORTAL := "O portal abriu! Saia pelo sul e siga à direita."
 
-func _process(_delta):
-	print("[DEBUG] puzzles_completados:", puzzles_completados)
-	if not _fase1_completada and puzzles_completados >= 3:
-		_fase1_completada = true
-		print("[FORCE] Detecção automática: Fase 1 completa! Redirecionando para Fase 2...")
-		get_tree().change_scene_to_file("res://scenes/Level_2.tscn")
+var resolvidos := {"formas": false, "numeros": false, "setas": false}
 
-# Variáveis de controle do puzzle
-@export var puzzle_atual: int = 1
-var puzzles_completados: int = 0
-var checkpoint_salvo: bool = false
+var _saindo := false
 
-# Referências para gerenciar o jogador (ajuste conforme sua estrutura)
-@onready var sair_button = $ButtonSair  
-@onready var jogador = get_node_or_null("Jogador")
+@onready var jogador: Jogador = $Jogador
+@onready var portal: Portal = $Portal
+@onready var camera = $Camera2D
+@onready var hud = $HUD
+@onready var pausa = $Pausa
+@onready var itens: Array[Node] = [$Triangulo, $Bola, $Quadrado, $Numero1, $Numero2, $Numero3]
+@onready var slots_forma: Array[Node] = $Slots.get_children()
+@onready var slots_numero: Array[Node] = $SlotsNumbers.get_children()
+@onready var setas: Array[Node] = $ArrowSlots.get_children()
 
-# PuzzleManager para detectar conclusão dos puzzles
-var puzzle_manager: Node
 
-func _ready():
-	print("Fase 1 iniciada!")
-	
-	# Tentar localizar o jogador na cena
-	jogador = get_node_or_null("Jogador")
-	if not jogador:
-		jogador = get_node_or_null("Player")
-	
-	# Inicializar dados do jogador se encontrado
-	if jogador:
-		print("Jogador encontrado na cena")
-		
-		# Verificar se estamos carregando um save ou começando novo jogo
-		if Global.player_nickname != "":
-			# Tentar carregar dados de save
-			if Global.checkpoint_alcancado:
-				print("Checkpoint alcançado, carregando estado...")
-				jogador.player_name = Global.player_nickname
-				jogador._initialize_from_global_state()
-				
-				# Restaurar estado visual (checkpoints, mensagens, etc.)
-				_update_visual_state_from_save()
-			else:
-				# Novo jogo com nickname definido
-				jogador.player_name = Global.player_nickname
-				print("Novo jogo iniciado para: " + Global.player_nickname)
-		else:
-			print("Aviso: Jogador sem nickname definido")
+func _ready() -> void:
+	Global.fase_atual = 1
+	jogador.item_encaixado.connect(_ao_encaixar)
+	jogador.alvo_mudou.connect(hud.mostrar_dica_interacao)
+	jogador.aviso.connect(hud.mensagem)
+	for seta: Seta in setas:
+		seta.girada.connect(_ao_girar)
+	portal.atravessado.connect(_ao_atravessar)
+	hud.configurar(TITULO, ICONES)
+	if not Global.estado_fase1.is_empty():
+		aplicar_estado(Global.estado_fase1)
+	camera.reposicionar()
+	hud.mensagem(TITULO)
+	salvar_progresso()
+
+
+func _process(delta: float) -> void:
+	if not _saindo:
+		Global.tempo_total += delta
+		hud.mostrar_tempo(Global.formatar_tempo(Global.tempo_total), false)
+
+
+func _physics_process(_delta: float) -> void:
+	if Input.is_action_just_pressed("dica") and not _saindo:
+		pedir_dica()
+
+
+func esta_completa() -> bool:
+	return resolvidos["formas"] and resolvidos["numeros"] and resolvidos["setas"]
+
+
+func resolver(qual: String) -> void:
+	if resolvidos[qual]:
+		return
+	resolvidos[qual] = true
+	_arrumar(qual)
+	Som.tocar("sucesso")
+	hud.marcar_resolvido(PUZZLES.find(qual))
+	salvar_progresso()
+	if esta_completa():
+		portal.ativar()
+		hud.mensagem(AVISO_PORTAL, 6.0)
 	else:
-		print("Aviso: Jogador não encontrado na cena")
-		
-	# Inicializar gerenciadores de puzzles
-	puzzle_manager = get_node_or_null("PuzzleManager")
-	# Se quiser criar um PuzzleManager, descomente e ajuste o preload:
-	# if not puzzle_manager:
-	#     puzzle_manager = preload("res://scripts/PuzzleManager.gd").new()
-	#     add_child(puzzle_manager)
-	
-	# Verifica se o jogo foi carregado de um checkpoint
-	
-	if Global.checkpoint_alcancado:
-		start_from_checkpoint()
-	else:
-		start_new_game()
-		
+		hud.mensagem("Puzzle resolvido! Progresso salvo.")
 
-	# Conecta sinais se necessário
-	connect_puzzle_signals()
 
-func start_new_game():
-	print("Iniciando novo jogo...")
-	puzzle_atual = 1
-	puzzles_completados = 0
-	checkpoint_salvo = false
-	
-	# Posiciona o jogador no início da fase
-	position_player_at_start()
-	
-	# Inicia com o primeiro puzzle (Velocidade e Tempo de Reação)
-	load_speed_reaction_puzzle()
+func salvar_progresso() -> void:
+	Global.estado_fase1 = coletar_estado()
+	Global.salvar()
 
-func start_from_checkpoint():
-	print("Carregando do checkpoint...")
-	# Se há checkpoint, inicia no terceiro puzzle (Ordem Numérica)
-	puzzle_atual = Global.puzzle_atual
-	puzzles_completados = Global.puzzles_completados
-	checkpoint_salvo = true
 
-	# Posiciona o jogador no início do terceiro desafio
-	position_player_at_checkpoint()
+func sair_para_menu() -> void:
+	jogador.largar_sem_encaixe()
+	salvar_progresso()
+	Transicao.trocar(Global.CENA_MENU)
 
-	# Restaurar estado detalhado dos puzzles
-	var save_data = Global.get_saved_game_at_checkpoint()
-	if save_data:
-		var formas = get_node_or_null("Formas")
-		var setas = get_node_or_null("Setas")
-		var numero = get_node_or_null("Numero")
-		if formas and formas.has_method("load_save_state") and "formas" in save_data:
-			formas.load_save_state(save_data["formas"])
-		if setas and setas.has_method("load_save_state") and "setas" in save_data:
-			setas.load_save_state(save_data["setas"])
-		if numero and numero.has_method("load_save_state") and "numero" in save_data:
-			numero.load_save_state(save_data["numero"])
 
-	# Carrega o puzzle correto baseado no progresso salvo
-	match puzzle_atual:
-		1:
-			load_speed_reaction_puzzle()
-		2:
-			load_rotation_puzzle()
-		3:
-			load_numerical_order_puzzle()
-		_:
-			complete_phase()
+func coletar_estado() -> Dictionary:
+	var posicoes := {}
+	for item: Pickable in itens:
+		var posicao := jogador.pos_pes() if item.carregado else item.global_position
+		posicoes[String(item.name)] = [posicao.x, posicao.y]
+	var ocupados := {}
+	for slot: Slot in slots_forma + slots_numero:
+		if slot.ocupante != null:
+			ocupados[String(slot.name)] = String(slot.ocupante.name)
+	var passos := {}
+	for seta: Seta in setas:
+		passos[String(seta.name)] = seta.passos
+	return {
+		"formas": resolvidos["formas"],
+		"numeros": resolvidos["numeros"],
+		"setas": resolvidos["setas"],
+		"itens": posicoes,
+		"slots": ocupados,
+		"passos": passos,
+		"jogador": [jogador.global_position.x, jogador.global_position.y],
+	}
 
-func position_player_at_start():
-	# Posiciona o jogador no início da fase
-	if jogador:
-		# Ajuste as coordenadas conforme necessário
-		jogador.position = Vector2(2238.0, 23) # Exemplo de posição inicial
-		print("Jogador posicionado no início da fase")
 
-func position_player_at_checkpoint():
-	# Posiciona o jogador no início do terceiro puzzle
-	if jogador:
-		# Ajuste as coordenadas conforme necessário para o checkpoint
-		jogador.position = Vector2(2238.0, -77.0) # Exemplo de posição do checkpoint
-		print("Jogador posicionado no checkpoint (terceiro puzzle)")
+## Restaura sem sons e sem salvar.
+func aplicar_estado(d: Dictionary) -> void:
+	var posicoes: Dictionary = d.get("itens", {})
+	for item: Pickable in itens:
+		if posicoes.has(String(item.name)):
+			item.global_position = _ponto(posicoes[String(item.name)])
+	var ocupados: Dictionary = d.get("slots", {})
+	for slot: Slot in slots_forma + slots_numero:
+		var nome := str(ocupados.get(String(slot.name), ""))
+		var item := get_node_or_null(nome) as Pickable if not nome.is_empty() else null
+		if item != null and item.slot_atual == null and slot.aceita(item):
+			slot.encaixar(item)
+			if not slot.aceita_qualquer_numero:
+				item.travado = true
+	var passos: Dictionary = d.get("passos", {})
+	for seta: Seta in setas:
+		if passos.has(String(seta.name)):
+			seta.definir_passos(int(passos[String(seta.name)]))
+	for qual in PUZZLES:
+		resolvidos[qual] = bool(d.get(qual, false))
+		if resolvidos[qual]:
+			_arrumar(qual)
+			hud.marcar_resolvido(PUZZLES.find(qual))
+	if d.has("jogador"):
+		jogador.global_position = _ponto(d["jogador"])
+	if esta_completa():
+		portal.ativar(false)
 
-func connect_puzzle_signals():
-	# Conecta sinais dos puzzles se eles existirem
-	# Exemplo: se você tiver nós específicos para cada puzzle
-	pass
 
-# Função chamada quando um puzzle é completado
-func on_puzzle_completed(puzzle_number: int):
-	print("Puzzle ", puzzle_number, " completado!")
-	puzzles_completados += 1
-	Global.puzzles_completados = puzzles_completados
-	# Verifica se completou o segundo puzzle (momento do checkpoint)
-	if puzzle_number == 2 and not checkpoint_salvo:
-		save_checkpoint()
-	# Se completou o último puzzle, chama complete_phase
-	if puzzles_completados >= 3:
-		complete_phase()
-	else:
-		# Avança para o próximo puzzle
-		advance_to_next_puzzle()
+func pedir_dica() -> void:
+	var pontos := {
+		"formas": $PainelFormas/Formas.global_position,
+		"numeros": $SlotsNumbers/Slot_2.global_position,
+		"setas": $ArrowSlots/Seta2.global_position,
+	}
+	var escolhido := ""
+	var menor := INF
+	for qual in PUZZLES:
+		var distancia := jogador.pos_pes().distance_to(pontos[qual])
+		if not resolvidos[qual] and distancia < menor:
+			menor = distancia
+			escolhido = qual
+	if escolhido.is_empty():
+		hud.mensagem("Tudo resolvido: procure a saída.")
+		return
+	hud.mensagem(Global.usar_dica("fase1/" + escolhido, DICAS[escolhido]), 6.0)
 
-func save_checkpoint():
-	print("=== CHECKPOINT ALCANÇADO ===")
-	Global.checkpoint_alcancado = true
-	Global.puzzle_atual = 3 # Próximo puzzle após o checkpoint
-	if jogador:
-		var save_data = jogador._get_current_state()
-		# Salvar estado detalhado dos puzzles
-		var formas = get_node_or_null("Formas")
-		var setas = get_node_or_null("Setas")
-		var numero = get_node_or_null("Numero")
-		if formas and formas.has_method("get_save_state"):
-			save_data["formas"] = formas.get_save_state()
-		if setas and setas.has_method("get_save_state"):
-			save_data["setas"] = setas.get_save_state()
-		if numero and numero.has_method("get_save_state"):
-			save_data["numero"] = numero.get_save_state()
-		Global.save_game_at_checkpoint(save_data)
-	else:
-		print("[ERRO] Jogador não encontrado ao salvar checkpoint!")
-	checkpoint_salvo = true
-	print("Progresso salvo automaticamente!")
 
-func advance_to_next_puzzle():
-	puzzle_atual += 1
-	Global.puzzle_atual = puzzle_atual
-	
-	# Lógica para carregar o próximo puzzle
-	match puzzle_atual:
-		2:
-			load_rotation_puzzle()
-		3:
-			load_numerical_order_puzzle()
-		_:
-			complete_phase()
+## Coloca um puzzle resolvido na posição certa e trava as peças.
+func _arrumar(qual: String) -> void:
+	if qual == "setas":
+		for seta: Seta in setas:
+			if not seta.correta():
+				seta.definir_passos(seta.passos_alvo)
+			seta.travado = true
+		return
+	var slots := slots_forma if qual == "formas" else slots_numero
+	for slot: Slot in slots:
+		if not slot.correto():
+			slot.liberar()
+			for item: Pickable in itens:
+				if item.item_type == slot.slot_type:
+					if item.slot_atual != null:
+						item.slot_atual.liberar()
+					slot.encaixar(item)
+		slot.ocupante.travado = true
 
-# Implementações dos puzzles (ajuste conforme sua estrutura)
-func load_speed_reaction_puzzle():
-	print("=== INICIANDO PUZZLE 1: VELOCIDADE E TEMPO DE REAÇÃO ===")
-	# Aqui você implementaria a lógica específica do primeiro puzzle
-	# Por exemplo: ativar objetos específicos, configurar timers, etc.
-	#
-	# O PuzzleManager detectará automaticamente quando este puzzle for completado
-	# Se quiser forçar a conclusão para teste, descomente a linha abaixo:
-	# trigger_puzzle_completion(1)
 
-func load_rotation_puzzle():
-	print("=== INICIANDO PUZZLE 2: ROTAÇÃO ===")
-	# Aqui você implementaria a lógica específica do segundo puzzle
-	# Por exemplo: mostrar objetos rotativos, configurar controles, etc.
-	#
-	# O PuzzleManager detectará automaticamente quando este puzzle for completado
-	# Se quiser forçar a conclusão para teste, descomente a linha abaixo:
-	# trigger_puzzle_completion(2)
+func _ao_encaixar(item: Pickable, slot: Slot) -> void:
+	if not slot.aceita_qualquer_numero:
+		item.travado = true
+		if slots_forma.all(func(s: Slot) -> bool: return s.correto()):
+			resolver("formas")
+		return
+	if not slots_numero.all(func(s: Slot) -> bool: return s.ocupante != null):
+		return
+	if slots_numero.all(func(s: Slot) -> bool: return s.correto()):
+		resolver("numeros")
+		return
+	Som.tocar("erro")
+	camera.tremer(8.0)
+	for numero: Slot in slots_numero:
+		numero.piscar_erro()
+		numero.ocupante.piscar_erro()
+	hud.mensagem(AVISO_ORDEM, 4.0)
 
-func load_numerical_order_puzzle():
-	print("=== INICIANDO PUZZLE 3: ORDEM NUMÉRICA ===")
-	# Aqui você implementaria a lógica específica do terceiro puzzle
-	# Por exemplo: mostrar números, configurar sistema de ordenação, etc.
-	#
-	# O PuzzleManager detectará automaticamente quando este puzzle for completado
-	# Se quiser forçar a conclusão para teste, descomente a linha abaixo:
-	# trigger_puzzle_completion(3)
 
-func complete_phase():
-	print("=== FASE 1 COMPLETADA! Exibindo popup de parabéns ===")
-	var parabens_dialog_scene = preload("res://scenes/ParabensDialog.tscn")
-	var parabens_dialog = parabens_dialog_scene.instantiate()
-	get_tree().current_scene.add_child(parabens_dialog)
-	parabens_dialog.popup_centered()
+func _ao_girar() -> void:
+	if setas.all(func(s: Seta) -> bool: return s.correta()):
+		resolver("setas")
 
-# Funções auxiliares para serem chamadas pelos sistemas de puzzle
-func trigger_puzzle_completion(puzzle_number: int):
-	# Função que pode ser chamada por outros scripts quando um puzzle é realmente completado
-	on_puzzle_completed(puzzle_number)
 
-func get_current_puzzle() -> int:
-	return puzzle_atual
+func _ao_atravessar() -> void:
+	_saindo = true
+	jogador.travado = true
+	camera.bloqueada = true
+	pausa.bloqueada = true
+	salvar_progresso()
+	Global.fase_atual = 2
+	Global.salvar()
+	Transicao.trocar(Global.CENA_FASE2)
 
-func get_puzzles_completed() -> int:
-	return puzzles_completados
 
-func is_checkpoint_reached() -> bool:
-	return checkpoint_salvo
-
-func _on_sair_button_pressed() -> void:
-	print("Voltando ao menu principal...")
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
-
-# A conexão do sinal 'pressed' do ButtonSair já é feita pela cena (Level1.tscn)
-# Não conecte novamente por código para evitar erro de conexão duplicada
-# if sair_button:
-
-# Atualiza o estado visual da cena baseado nos dados carregados
-func _update_visual_state_from_save() -> void:
-	# Atualizar estado dos puzzles baseado nos valores carregados
-	if jogador:
-		# Atualizar contagem de puzzles completados
-		puzzles_completados = int(jogador.shape_completed) + int(jogador.number_completed) + int(jogador.arrow_completed)
-		
-		# Atualizar estado de checkpoint
-		checkpoint_salvo = jogador.checkpoint_reached
-		
-		print("Estado visual atualizado: %d puzzles completados, checkpoint: %s" % 
-			[puzzles_completados, "Sim" if checkpoint_salvo else "Não"])
-		
-		# Aqui você pode adicionar atualizações visuais adicionais:
-		# - Desativar puzzles já completados
-		# - Mover objetos para suas posições corretas
-		# - Atualizar mensagens de UI
-		# etc.
+func _ponto(valor: Array) -> Vector2:
+	return Vector2(float(valor[0]), float(valor[1]))
